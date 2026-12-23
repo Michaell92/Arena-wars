@@ -1,123 +1,178 @@
 import { ref, onScopeDispose } from "vue";
+import { monsters } from "../config/index.js";
+import { moodFor } from "../config/score.js";
 import { soundCues } from "../config/soundCues.js";
+import { soundscape } from "../config/soundscape.js";
+import { createConductor } from "../services/audio/conductor.js";
+import { instruments } from "../services/audio/instruments.js";
+import { createMixer } from "../services/audio/mixer.js";
 
-// Cue, playback rate and gain. Related spells share a material sound,
-// with a different pitch and accent for each effect.
-const sounds = {
-  draw: ["draw", 1, 0.67],
-  deploy: ["deploy", 1, 0.87],
-  sell: ["coins", 1, 0.88],
-  attack: ["hit", 1, 0.65],
-  heroHit: ["heavy", 0.83, 0.78],
-  death: ["death", 0.87, 0.6],
-  energy: ["select", 1.25, 0.55],
-  fireball: ["fire", 1, 0.84],
-  poison: ["poison", 1, 0.6],
-  poisonTick: ["poison", 1.45, 0.36],
-  shield: ["glass", 0.72, 0.5],
-  trap: ["trap", 0.82, 0.6],
-  snare: ["trap", 1.24, 0.78],
-  resurrection: ["portal", 1.16, 0.6],
-  conjure: ["portal", 0.91, 0.6],
-  surge: ["shimmer", 1.32, 0.5],
-  heal: ["heal", 1, 0.5],
-  hourglass: ["ring", 0.67, 0.46],
-  frost: ["ice", 1.12, 0.7],
-  firebolt: ["fire", 1.4, 0.6],
-  hunt: ["steel", 0.76, 0.5],
-  ward: ["glass", 1.23, 0.42],
-  summon: ["portal", 1.33, 0.46],
-  revive: ["heal", 0.74, 0.52],
-  sacrifice: ["death", 1.31, 0.54],
-  doubleAttack: ["swing", 1.38, 0.55],
-  veil: ["shimmer", 0.75, 0.45],
-  drain: ["poison", 0.79, 0.42],
-  harvest: ["thud", 0.85, 0.64],
-  fortify: ["heavy", 1.25, 0.57],
-  wildfire: ["fire", 0.82, 0.9],
-  overcharge: ["glass", 0.85, 0.72],
-  bloodbite: ["thud", 1.23, 0.74],
-  briars: ["portal", 1.55, 0.62],
-};
+// The score stays well beneath the effects.
+const MUSIC_LEVEL = 0.45;
 
-export function useGameAudio() {
-  const muted = ref(false);
+export const soundModes = ["full", "effects", "off"];
+const races = new Map(monsters.map((card) => [card.key, card.race]));
+
+function savedMode() {
   try {
-    muted.value = localStorage.getItem("arena-muted") === "yes";
+    const mode = localStorage.getItem("arena-sound");
+    if (soundModes.includes(mode)) return mode;
+    // Respect the setting from before the score was added.
+    if (localStorage.getItem("arena-muted") === "yes") return "off";
   } catch {
     /* Private browsing */
   }
+  return "full";
+}
+
+export function useGameAudio() {
+  const mode = ref(savedMode());
   const voices = new Set();
-  let context, recording;
+  let context, mixer, conductor, recording;
+  let mood = "threshold";
   let generation = 0;
 
-  // Create the audio context on the first gesture. Decode once per match session.
+  function syncMusic() {
+    if (!context) return;
+    if (mode.value === "full") {
+      conductor.start();
+      mixer.fadeMusic(MUSIC_LEVEL, 2.4);
+    } else {
+      conductor.stop();
+      mixer.fadeMusic(0, 0.5);
+    }
+  }
+
+  function onVisibility() {
+    if (!context) return;
+    if (document.hidden) context.suspend().catch(() => {});
+    else if (mode.value !== "off") context.resume().catch(() => {});
+  }
+
+  // Create the audio context on the first gesture. Decode once per session.
   function unlock() {
-    if (muted.value || !window.AudioContext) return;
+    if (mode.value === "off" || !window.AudioContext) return;
     if (!context) {
       context = new window.AudioContext();
+      mixer = createMixer(context);
+      conductor = createConductor(context, mixer.music);
+      conductor.setMood(mood);
       recording = fetch((process.env.BASE_URL || "/") + "audio/arena.mp3")
         .then((res) => res.arrayBuffer())
         .then((bytes) => context.decodeAudioData(bytes))
         .catch(() => null);
+      document.addEventListener("visibilitychange", onVisibility);
+      syncMusic();
     }
-    if (context.state === "suspended") context.resume().catch(() => {});
+    if (context.state === "suspended" && !document.hidden)
+      context.resume().catch(() => {});
   }
 
-  async function cue(name, rate = 1, gain = 0.5, delay = 0) {
-    if (muted.value || !context || !soundCues[name]) return;
+  async function cue(name, rate = 1, gain = 0.5, delay = 0, pan = 0) {
+    if (mode.value === "off" || !context || !soundCues[name]) return;
     const version = generation;
+    const due = context.currentTime + delay;
     const buffer = await recording;
-    if (!buffer || version !== generation || voices.size >= 12) return;
+    if (!buffer || version !== generation || voices.size >= 14) return;
     const source = context.createBufferSource();
     const level = context.createGain();
     source.buffer = buffer;
-    source.playbackRate.value = rate;
+    // A slight drift keeps repeated strikes from sounding mechanical.
+    source.playbackRate.value = rate * (0.97 + Math.random() * 0.06);
     level.gain.value = gain;
-    source.connect(level).connect(context.destination);
+    source.connect(level);
+    let output = level;
+    if (pan && context.createStereoPanner) {
+      const panner = context.createStereoPanner();
+      panner.pan.value = pan;
+      output = level.connect(panner);
+    }
+    output.connect(mixer.effects);
     const [offset, duration] = soundCues[name];
     voices.add(source);
     source.onended = () => voices.delete(source);
-    source.start(context.currentTime + delay, offset, duration);
+    source.start(Math.max(due, context.currentTime), offset, duration);
   }
 
-  function impact(event, delay = 0) {
-    const sound = sounds[event.spell || event.type];
-    if (sound) cue(...sound, delay);
-    if (event.energy || event.type === "sell")
-      cue("select", 1.35, 0.42, delay + 0.22);
-    if (event.heroSpell) cue("hit", 1.22, 0.45, delay + 0.04);
+  // Play the recordings, tuned layers and music dip for one moment.
+  // `position` runs from -1 at the left edge of the arena to 1 at the right.
+  function scene(name, delay = 0, position = 0) {
+    const moment = soundscape[name];
+    if (!moment || mode.value === "off" || !context) return;
+    const pan = position * 0.55;
+    for (const [recorded, rate, gain, wait = 0] of moment.cues || [])
+      cue(recorded, rate, gain, delay + wait, pan);
+    for (const [voice, note, gain, options = {}] of moment.tones || [])
+      instruments[voice](context, mixer.effects, {
+        ...options,
+        note,
+        gain,
+        pan,
+        at: context.currentTime + 0.01 + delay + (options.delay || 0),
+      });
+    if (moment.duck) mixer.duck(moment.duck, delay, moment.hold);
+  }
+
+  function impact(event, delay = 0, position = 0) {
+    scene(event.spell || event.type, delay, position);
+    // Beasts land heavily and spirits sing as they enter.
+    if (event.type === "deploy")
+      scene(races.get(event.target.split("-")[1]), delay, position);
+    if (event.energy) scene("energy", delay + 0.2, position);
+  }
+
+  function setMood(value) {
+    mood = value;
+    conductor?.setMood(value);
   }
 
   function transition(game) {
-    if (game.winner)
-      cue(game.winner === "user" ? "win" : "loss", 1, 0.65, 0.64);
-    else if (game.events.some((event) => event.type === "endTurn"))
-      cue("turn", game.active === "user" ? 1.35 : 0.88, 0.23, 0.08);
+    if (game.winner) {
+      setMood("threshold");
+      scene(game.winner === "user" ? "victory" : "defeat", 0.7);
+      return;
+    }
+    setMood(moodFor(game));
+    if (game.events.some((event) => event.type === "endTurn"))
+      scene(game.active === "user" ? "yourTurn" : "enemyTurn", 0.08);
   }
 
   function stop() {
     generation++;
-    for (const voice of voices) voice.stop();
     voices.clear();
+    mixer?.flush();
   }
+
+  // One button steps through score and effects, effects alone, then silence.
   function toggle() {
-    muted.value = !muted.value;
+    const index = soundModes.indexOf(mode.value);
+    mode.value = soundModes[(index + 1) % soundModes.length];
     try {
-      localStorage.setItem("arena-muted", muted.value ? "yes" : "no");
+      localStorage.setItem("arena-sound", mode.value);
     } catch {
       /* Session only */
     }
-    if (muted.value) stop();
-    else {
-      unlock();
-      cue("select");
-    }
+    if (mode.value === "off") stop();
+    else unlock();
+    syncMusic();
+    scene("energy");
   }
 
   onScopeDispose(() => {
-    stop();
+    generation++;
+    conductor?.stop();
+    document.removeEventListener("visibilitychange", onVisibility);
     context?.close();
   });
-  return { muted, unlock, cue, impact, transition, stop, toggle };
+  return {
+    mode,
+    unlock,
+    cue,
+    scene,
+    impact,
+    transition,
+    setMood,
+    stop,
+    toggle,
+  };
 }

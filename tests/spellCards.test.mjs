@@ -16,7 +16,7 @@ function pass(game) {
   return !next.winner && next.needsDraw ? step(next, "draw") : next;
 }
 
-test("both decks contain all ten illustrated spells and gain exactly 13 energy in ten turns", () => {
+test("both decks contain all ten illustrated spells and gain exactly 15 energy in ten turns", () => {
   assert.equal(spellCards.length, 10);
   assert.equal(new Set(spellCards.map((card) => card.key)).size, 10);
   assert.ok(existsSync("public" + assets.frames.spell));
@@ -35,8 +35,8 @@ test("both decks contain all ten illustrated spells and gain exactly 13 energy i
   }
   game = step(game, "draw");
   for (let turn = 0; turn < 20; turn++) game = pass(game);
-  assert.equal(game.user.energy, rules.startingEnergy + 13);
-  assert.equal(game.ai.energy, rules.startingEnergy + 13);
+  assert.equal(game.user.energy, rules.startingEnergy + 15);
+  assert.equal(game.ai.energy, rules.startingEnergy + 15);
 });
 
 test("a drawn spell can be cast immediately, never deployed, replayed or revived", () => {

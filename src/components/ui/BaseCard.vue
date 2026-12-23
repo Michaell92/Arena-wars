@@ -46,7 +46,7 @@
   </button>
 </template>
 <script setup>
-import { computed, ref, onBeforeUnmount } from "vue";
+import { computed, inject, ref, watch, onBeforeUnmount } from "vue";
 import CardFace from "./CardFace.vue";
 
 /* === Card availability === */
@@ -97,6 +97,10 @@ function dismiss() {
 }
 onBeforeUnmount(dismiss);
 
+// Keep the arena clear while a move plays out.
+const resolving = inject("resolving", ref(false));
+watch(resolving, dismiss);
+
 function startPress(event) {
   held = false;
   if (event.pointerType !== "touch") return;
@@ -113,6 +117,7 @@ function endPress(event) {
 
 function inspect(event) {
   if (
+    resolving.value ||
     props.menuOpen ||
     props.selected ||
     (props.enemy && props.card.available) ||

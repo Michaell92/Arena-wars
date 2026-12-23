@@ -11,7 +11,7 @@ export const sword = {
 };
 
 export const heroSpells = {
-  user: {
+  scarletMasque: {
     key: "wildfire",
     name: "Wildfire",
     cost: 3,

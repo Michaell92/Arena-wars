@@ -1,12 +1,12 @@
 <template>
-  <div class="overlay">
+  <div class="overlay" :class="winner">
     <section
       class="result"
       role="dialog"
       aria-modal="true"
       aria-labelledby="result-title"
     >
-      <component :is="result.icon" :size="48" />
+      <span class="emblem"><component :is="result.icon" :size="48" /></span>
       <h2 id="result-title">{{ result.title }}</h2>
       <p>{{ result.message }}</p>
       <div class="actions">

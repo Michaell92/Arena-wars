@@ -1,3 +1,5 @@
+@use "sass:math";
+
 .arena {
   --rail: clamp(248px, 21vw, 320px);
   --hand-height: clamp(244px, 29svh, 306px);
@@ -29,12 +31,66 @@
       ),
       linear-gradient(90deg, #07111ea8, transparent 23% 77%, #07111e9c);
   }
+  // Blood creeps in from the edges as your hero nears death.
   &::after {
-    background: radial-gradient(circle at 12% 65%, #ffb75b 1px, transparent 2px)
-        0 0/389px 253px,
-      radial-gradient(circle at 30% 55%, #ffffc5 1px, transparent 2px) 0 0/527px
-        380px;
-    animation: embers 18s linear infinite;
+    background: radial-gradient(ellipse, transparent 52%, #8f0c1fb8 118%);
+    opacity: 0;
+    transition: opacity 1.2s ease;
+  }
+  &.perilous::after {
+    animation: heartbeat 1.84s ease-in-out infinite;
+  }
+}
+@keyframes heartbeat {
+  0%,
+  42%,
+  100% {
+    opacity: 0.5;
+  }
+  12% {
+    opacity: 1;
+  }
+  26% {
+    opacity: 0.85;
+  }
+}
+// Rose petals cross the ruins at their own pace.
+.petal {
+  position: absolute;
+  top: -4%;
+  width: 11px;
+  height: 8px;
+  border-radius: 90% 10% 70% 30%;
+  background: linear-gradient(120deg, #c4304a, #58091c);
+  opacity: 0;
+  animation: petal-fall 21s linear infinite;
+  @for $i from 1 through 12 {
+    &:nth-child(#{$i}) {
+      left: percentage(math.div(($i * 37) % 100, 100));
+      animation-duration: 16s + ($i * 5) % 11;
+      animation-delay: -$i * 3.1s;
+      scale: 0.55 + math.div(($i * 7) % 10, 10);
+    }
+  }
+}
+@keyframes petal-fall {
+  0% {
+    transform: translate3d(0, 0, 0) rotateZ(0) rotateX(0);
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.75;
+  }
+  35% {
+    transform: translate3d(70px, 36svh, 0) rotateZ(150deg) rotateX(260deg);
+  }
+  65% {
+    transform: translate3d(-10px, 68svh, 0) rotateZ(260deg) rotateX(520deg);
+    opacity: 0.6;
+  }
+  100% {
+    transform: translate3d(90px, 106svh, 0) rotateZ(420deg) rotateX(820deg);
+    opacity: 0;
   }
 }
 .scenery {
@@ -69,19 +125,6 @@
     opacity: 0.85;
   }
 }
-@keyframes embers {
-  from {
-    transform: translate3d(0, 80px, 0);
-    opacity: 0;
-  }
-  45% {
-    opacity: 0.5;
-  }
-  to {
-    transform: translate3d(18px, -60px, 0);
-    opacity: 0;
-  }
-}
 .masthead {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
@@ -92,6 +135,7 @@
   box-shadow: 0 7px 30px #0005;
   nav,
   button,
+  .github,
   .brand {
     display: flex;
     align-items: center;
@@ -109,9 +153,11 @@
     justify-content: flex-end;
     gap: 9px;
   }
-  button {
+  button,
+  .github {
     justify-content: center;
     gap: 8px;
+    text-decoration: none;
     min-width: 36px;
     height: 36px;
     color: #d2c5a9;
@@ -125,9 +171,9 @@
       color: var(--gold);
       filter: drop-shadow(0 0 6px #f5bf665e);
     }
-    &:last-child {
+    &.restart {
       border-left: 1px solid #d4ac6355;
-      padding-left: 17px;
+      padding: 0 8px 0 17px;
     }
   }
 }
@@ -177,7 +223,8 @@
     transform: translateY(9px);
   }
   h2 {
-    font-size: clamp(17px, 1.35vw, 24px);
+    font-size: clamp(16px, 1.16vw, 24px);
+    white-space: nowrap;
     line-height: 1.25;
     margin-bottom: 4px;
   }
@@ -267,7 +314,18 @@
     transform-origin: left;
     z-index: -1;
     background: linear-gradient(#f67263, #9f202a 52%, #6b111f);
-    transition: transform 0.55s ease-out;
+    transition: transform 0.3s ease-out;
+  }
+  // Lost health lingers for a moment before it drains away.
+  .wound {
+    background: linear-gradient(#fff1cf, #e8a45c);
+    transition: transform 0.7s 0.42s cubic-bezier(0.6, 0, 0.3, 1);
+  }
+  b {
+    animation: awaken 0.4s ease-out;
+  }
+  &.dying .blood {
+    animation: ebb 0.92s ease-in-out infinite alternate;
   }
 }
 .hero-heading {
@@ -326,6 +384,11 @@
   100% {
     transform: translateX(100%);
     opacity: 0;
+  }
+}
+@keyframes ebb {
+  to {
+    filter: brightness(1.7);
   }
 }
 @keyframes awaken {
@@ -495,6 +558,7 @@
 }
 .combat-log {
   position: absolute;
+  z-index: 9;
   right: 1.4vw;
   top: calc(58px + var(--enemy-height));
   width: calc(var(--rail) - 2.7vw);
@@ -561,6 +625,18 @@
     }
   }
 }
+@keyframes judgment {
+  from {
+    opacity: 0;
+    transform: translateY(46px) scale(0.9);
+  }
+}
+@keyframes crown {
+  from {
+    opacity: 0;
+    transform: translateY(-74px) scale(2.1) rotate(-14deg);
+  }
+}
 .overlay {
   position: fixed;
   inset: 0;
@@ -571,9 +647,36 @@
   animation: reveal 0.35s 0.34s backwards;
 }
 .result {
+  position: relative;
   width: min(92vw, 440px);
-  > svg {
+  animation: judgment 0.8s 0.34s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  > * {
+    position: relative;
+  }
+  // Light turns behind the crown. Defeat leaves the hall dark.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -46%;
+    z-index: -1;
+    border-radius: 50%;
+    background: repeating-conic-gradient(
+      #ffd98a33 0 7deg,
+      transparent 9deg 20deg
+    );
+    mask: radial-gradient(closest-side, black 30%, transparent);
+    animation: revolve 40s linear infinite;
+    .ai & {
+      display: none;
+    }
+  }
+  .emblem {
+    display: inline-block;
     color: var(--gold);
+    animation: crown 0.9s 0.75s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    .ai & {
+      color: #ff8f7d;
+    }
   }
   p {
     margin-bottom: 24px;

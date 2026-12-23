@@ -46,12 +46,17 @@ test("each reset starts fresh, rolls an opponent and isolates the decks", () => 
   assert.equal(second.ai.energy, rules.startingEnergy);
   assert.equal(second.ai.graveyard.length, 0);
   assert.ok(second.user.deck[0].health > 0 && first.ai.deck[0].health > 0);
-  for (const [i, player] of players.entries()) {
-    assert.equal(
-      createGame(() => (i + 0.5) / players.length).opponent.name,
-      player.name
-    );
+  for (const hero of players) {
+    const rivals = players.filter((player) => player !== hero);
+    for (const [i, rival] of rivals.entries()) {
+      const game = createGame(() => (i + 0.5) / rivals.length, hero.key);
+      assert.equal(game.hero, hero);
+      assert.equal(game.user.power, hero.power);
+      assert.equal(game.opponent, rival);
+      assert.equal(game.ai.power, rival.power);
+    }
   }
+  assert.throws(() => createGame(() => 0, "nobody"), /Unknown hero/);
 });
 
 test("both sides draw once, wait a turn to deploy and wait another to attack", () => {

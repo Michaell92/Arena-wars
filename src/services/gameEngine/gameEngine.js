@@ -1,9 +1,9 @@
 import {
-  heroSpells,
   sword,
   monsters,
   spellCards,
   players,
+  defaultHero,
   rules,
 } from "../../config/index.js";
 import { createPlayer, copyPlayer, createDeck } from "./deck.js";
@@ -50,12 +50,17 @@ export function isLegalMove(game, move) {
 
 export { attackPower, defensePower, heroDamageAfterProtection };
 
-export function createGame(random = Math.random) {
-  const user = createPlayer("user", cards, rules, random, heroSpells.user);
-  const opponent = players[Math.floor(random() * players.length)];
+// The opponent is always one of the heroes the player left behind.
+export function createGame(random = Math.random, heroKey = defaultHero) {
+  const hero = players.find((player) => player.key === heroKey);
+  if (!hero) throw new Error("Unknown hero");
+  const rivals = players.filter((player) => player !== hero);
+  const user = createPlayer("user", cards, rules, random, hero.power);
+  const opponent = rivals[Math.floor(random() * rivals.length)];
   return {
     user,
     ai: createPlayer("ai", cards, rules, random, opponent.power),
+    hero,
     opponent,
     active: "user",
     turn: 1,

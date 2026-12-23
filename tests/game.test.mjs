@@ -218,3 +218,27 @@ test("Lenore reduces the hero preview without changing monster targets", () => {
   assert.equal(view.game.value.ai.health, rules.startingHealth - 4);
   scope.stop();
 });
+
+test("choosing a hero pauses the enemy and carries into a rematch", (context) => {
+  context.mock.timers.enable({ apis: ["setTimeout"] });
+  const scope = effectScope();
+  const view = scope.run(useGame);
+  view.startNewGame("mossMarshal");
+  assert.equal(view.game.value.hero.name, "Moss Marshal");
+  assert.notEqual(view.game.value.opponent.key, "mossMarshal");
+  view.drawCard();
+  view.endTurn();
+  const waiting = view.game.value;
+  assert.equal(waiting.active, "ai");
+  assert.equal(waiting.user.energy, rules.startingEnergy + 1.5);
+  view.pause(true);
+  context.mock.timers.tick(rules.aiStepDelayMs * 3);
+  assert.equal(view.game.value, waiting);
+  view.pause(false);
+  context.mock.timers.tick(rules.aiStepDelayMs);
+  assert.notEqual(view.game.value, waiting);
+  view.pause(true);
+  view.startNewGame();
+  assert.equal(view.game.value.hero.key, "mossMarshal");
+  scope.stop();
+});

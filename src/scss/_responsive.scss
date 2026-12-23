@@ -76,13 +76,17 @@
     }
     button {
       min-width: 32px;
-      &:last-child {
+      &.restart {
         padding: 0;
         border: 0;
       }
-      span {
-        display: none;
-      }
+    }
+    button span,
+    .github span {
+      display: none;
+    }
+    .github {
+      min-width: 32px;
     }
   }
   .turn {
@@ -247,7 +251,8 @@
   .card-actions {
     gap: 11px;
   }
-  .masthead nav button {
+  .masthead nav button,
+  .masthead .github {
     min-width: 28px;
   }
 }
@@ -262,7 +267,8 @@
   .masthead .brand svg {
     display: none;
   }
-  .masthead nav button {
+  .masthead nav button,
+  .masthead .github {
     min-width: 26px;
     padding: 0 3px;
   }

@@ -103,7 +103,7 @@ export function useGame(presentMove, onTransition) {
     }
   }
 
-  function startNewGame() {
+  function startNewGame(heroKey = game.value.hero.key) {
     match++;
     opponent.cancelTurn();
     selection.value = null;
@@ -111,7 +111,8 @@ export function useGame(presentMove, onTransition) {
     history.value = [];
     pendingAction.value = null;
     showResult.value = true;
-    game.value = createGame();
+    game.value = createGame(Math.random, heroKey);
+    opponent.pause(false);
   }
 
   return {
@@ -123,6 +124,7 @@ export function useGame(presentMove, onTransition) {
     showResult,
     resolving,
     startNewGame,
+    pause: opponent.pause,
     ...player,
     ...battlefield,
   };

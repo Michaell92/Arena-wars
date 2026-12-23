@@ -8,7 +8,7 @@
         :selection="selection"
         @select="$emit('hero', $event)"
       />
-      <PlayerStats :player="player" :phase="phase" />
+      <PlayerStats :hero="hero" :player="player" :phase="phase" />
     </div>
     <div class="cards hand">
       <div v-for="card in hand" :key="card.id" class="hand-card" @click.stop>
@@ -68,6 +68,7 @@ import PlayerStats from "./PlayerStats.vue";
 
 /* === Hand and turn controls === */
 defineProps({
+  hero: { type: Object, required: true },
   player: { type: Object, required: true },
   hand: { type: Array, required: true },
   helpers: Boolean,

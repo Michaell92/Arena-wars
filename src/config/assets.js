@@ -5,7 +5,7 @@ export const assets = {
   battlefield: image("battlefields/moonfall"),
   deck: image("interface/deck"),
   portraits: {
-    user: image("portraits/masque"),
+    scarletMasque: image("portraits/masque"),
     elClankero: image("portraits/elClankero"),
     razorBelle: image("portraits/razorBelle"),
     mossMarshal: image("portraits/mossMarshal"),

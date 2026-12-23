@@ -1,313 +1,288 @@
-.effects {
+.effects,
+.particles {
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 30;
+}
+.effects {
   overflow: hidden;
+}
+.particles {
+  width: 100%;
+  height: 100%;
 }
 .fx {
   display: block;
   position: absolute;
   opacity: 0;
   color: white;
-  text-shadow: 0 2px 3px #000, 0 0 6px #000;
-}
-.fx .card-back {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-.shard,
-.arrival {
-  overflow: hidden;
-  border-radius: 9px;
-  box-shadow: 0 0 22px #ffd981;
-}
-.shard {
-  box-shadow: 0 0 28px #f33;
-  &.left {
-    clip-path: polygon(0 0, 60% 0, 41% 40%, 57% 47%, 32% 100%, 0 100%);
+  will-change: transform, opacity;
+  .card-back {
+    display: block;
+    width: 100%;
+    height: 100%;
   }
-  &.right {
-    clip-path: polygon(60% 0, 100% 0, 100% 100%, 32% 100%, 57% 47%, 41% 40%);
+  svg {
+    display: block;
   }
-}
-.windup {
-  width: 106px;
-  height: 106px;
-  border-radius: 50%;
-  border: 2px solid #ffe1a0;
-  box-shadow: 0 0 20px #ffba57, inset 0 0 18px #ffba57;
-}
-.blade,
-.slash {
-  width: 150px;
-  height: 6px;
-  background: linear-gradient(90deg, transparent, #ffbe47, #fff);
-  border-radius: 100%;
-  box-shadow: 0 0 18px #ffac44;
-}
-.slash {
-  width: 210px;
-  background: white;
-  box-shadow: 0 0 13px 4px #ff4725;
-}
-.magic,
-.shockwave {
-  width: 115px;
-  height: 115px;
-  border-radius: 50%;
-  border: 4px solid;
-  box-shadow: 0 0 30px, inset 0 0 24px;
-}
-.shockwave {
-  color: #ff4725;
-  border-width: 8px;
-}
-.orb {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  background: white;
-  box-shadow: 0 0 14px 8px, -30px 0 24px 6px;
-}
-.firebolt {
-  color: #ff6e19;
-  background: radial-gradient(
-    #fffad6,
-    #ff9900 26%,
-    #fc3115 54%,
-    transparent 72%
-  );
-}
-.veil {
-  color: #ffc2cb;
-  border-radius: 50% 0;
-}
-.drain {
-  color: #54ffa3;
-  &.magic {
-    background: linear-gradient(currentColor, currentColor) center/65% 18%
-        no-repeat,
-      linear-gradient(currentColor, currentColor) center/18% 65% no-repeat;
-  }
-}
-.sacrifice {
-  color: #73deff;
-  &.magic {
-    border-radius: 0;
-    border-style: dashed;
-  }
-}
-.hunt {
-  color: #4765ff;
-  border-width: 15px 2px;
-  background: radial-gradient(
-    ellipse,
-    #bbfaff 0 8%,
-    #180049 10% 30%,
-    transparent 33%
-  );
-}
-.ward {
-  color: #60faff;
-  border-radius: 45% 45% 60% 60%;
-  border-style: double;
-  border-width: 10px;
-}
-.summon {
-  color: #e397ff;
-  border: 10px dotted;
-  background: radial-gradient(#130a25, #9055df, transparent 70%);
-}
-.revive {
-  color: #ffe899;
-  border-radius: 50% 50% 0 0;
-  background: linear-gradient(0deg, #fee5a3, transparent);
-}
-.doubleAttack {
-  color: #c0ff55;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-  background: repeating-linear-gradient(
-    90deg,
-    transparent 0 28px,
-    currentColor 30px 36px
-  );
-}
-.harvest {
-  color: #fb274b;
-  border-width: 3px 3px 20px 3px;
-}
-.fortify {
-  color: #ffba51;
-  border-radius: 0 0 45% 45%;
-  background: repeating-linear-gradient(
-    90deg,
-    #d7903a99 0 14px,
-    #ffdb96 14px 16px
-  );
-}
-.incantation,
-.number {
-  font: 700 19px var(--display);
-  white-space: nowrap;
-  color: #ffe2a1;
-  text-shadow: 0 0 4px black, 0 1px 6px black, 0 2px 8px black;
-}
-.number {
-  z-index: 1;
-  font-size: 42px;
-  color: #fff2dc;
-  text-shadow: 0 2px 3px #640306, 0 0 9px red, 0 0 22px #a20c0c;
-}
-.gain {
-  color: #b1ffdf;
-  text-shadow: 0 2px 4px black, 0 0 12px #05c779;
 }
 
-// Spells cast from hand
+// Cards in motion
+.lunge {
+  z-index: 2;
+  border-radius: 5% / 3.33%;
+  box-shadow: 0 26px 34px #000c, 0 0 26px #ffb35a80;
+}
 .casting {
-  box-shadow: 0 0 26px 6px #dfb1ff;
-  border-radius: 4%;
+  z-index: 2;
+  border-radius: 5% / 3.33%;
+  box-shadow: 0 0 34px 8px currentColor, 0 24px 34px #000c;
 }
-.mote {
-  width: 10px;
-  height: 15px;
-  box-shadow: 0 0 12px currentColor;
-  background: currentColor;
-  border-radius: 80% 10%;
+.flight {
+  z-index: 2;
+  transform-style: preserve-3d;
 }
-.wildfire,
-.fireball {
-  color: #ff8a16;
-  &.orb {
-    width: 56px;
-    height: 56px;
-    background: radial-gradient(#fffde7, #ffe067 24%, #ff6709 52%, #a91302 72%);
-    box-shadow: 0 0 18px 6px #ff821c, -21px 0 12px #f62, -42px 0 19px #ff4700;
+.leaf-card,
+.leaf-card .side {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+.leaf-card .side {
+  backface-visibility: hidden;
+  border-radius: 5% / 3.33%;
+  overflow: hidden;
+  box-shadow: 0 18px 28px #000b;
+  &.back {
+    transform: rotateY(180deg);
   }
-  &.magic {
-    border-color: #ffcf6b;
+  .card-face,
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+}
+.landing {
+  border: 2px solid #ffe3a2;
+  border-radius: 5% / 3.33%;
+  box-shadow: 0 0 24px 4px #ffc45e, inset 0 0 22px #ffc45e99;
+}
+.fragment {
+  z-index: 1;
+}
+.shard {
+  position: absolute;
+  inset: 0;
+  .card-face {
+    height: 100%;
+  }
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(#ffb06a00, #a3142f99 55%, #1a0208);
+  }
+}
+
+// Strikes
+.windup {
+  width: 128px;
+  height: 128px;
+  border-radius: 50%;
+  border: 2px solid #ffe1a0;
+  border-left-color: transparent;
+  border-right-color: transparent;
+  box-shadow: 0 0 24px #ffba57, inset 0 0 22px #ffba5799;
+}
+.saber {
+  width: 172px;
+  height: 26px;
+  background: linear-gradient(90deg, #ffce7a00, #ffce7a 26%, #fff 62%, #fff8e0);
+  clip-path: polygon(
+    0 42%,
+    20% 40%,
+    20% 0,
+    25% 0,
+    25% 32%,
+    88% 30%,
+    100% 50%,
+    88% 70%,
+    25% 68%,
+    25% 100%,
+    20% 100%,
+    20% 60%,
+    0 58%
+  );
+}
+.crescent {
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 62%,
+    transparent 58%,
+    #ff7a4a 61%,
+    #fff 66%,
+    #ffd9a3 69%,
+    transparent 71%
+  );
+  mask: linear-gradient(90deg, transparent 8%, black 45% 60%, transparent 96%);
+}
+.flash {
+  background: radial-gradient(#fff, #ffe9c9 60%, #ffb27a);
+  border-radius: 5% / 3.33%;
+  &.round {
+    border-radius: 50%;
+  }
+}
+.shockwave {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  border: 3px solid;
+  box-shadow: 0 0 26px, inset 0 0 26px;
+}
+
+// The rune circle under every spell takes the color of its magic.
+.sigil {
+  width: 230px;
+  height: 230px;
+  svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+  }
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 4%;
+    border-radius: 50%;
     background: radial-gradient(
       circle,
-      #fffde8,
-      #ff8f08 30%,
-      #e22200a8 52%,
-      transparent 72%
+      currentColor,
+      transparent 34%,
+      transparent 60%,
+      currentColor 90%,
+      transparent
     );
+    opacity: 0.34;
   }
+  .marks {
+    stroke-width: 9;
+    stroke-dasharray: 2 7 9 5 3 11 6 4;
+    opacity: 0.85;
+  }
+  .sign {
+    stroke: white;
+    stroke-width: 4;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  .outer {
+    animation: revolve 7s linear infinite;
+  }
+  .inner {
+    animation: revolve 9s linear infinite reverse;
+  }
+}
+@keyframes revolve {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.wildfire,
+.fireball,
+.firebolt {
+  color: #ff9a3c;
 }
 .poison,
 .poisonTick {
-  color: #a4ef3e;
-  &.mote,
-  &.orb {
-    border-radius: 50%;
-    border: 2px solid #d0ff98;
-    background: #75ca1d;
-  }
-  &.magic {
-    border: 0;
-    background: radial-gradient(#d3ff85, #56c43177 45%, transparent 70%);
-  }
+  color: #a8ee4c;
 }
-.magic.shield {
-  color: #93ccff;
-  border: 7px double;
-  border-radius: 50% 50% 80% 80% / 30% 30% 90% 90%;
-  background: linear-gradient(105deg, #2657c711, #c8ecffaa, #2657c733);
+.trap,
+.snare,
+.briars {
+  color: #74f094;
 }
-.magic.trap,
-.magic.snare {
-  color: #ff6b6b;
-  border: 16px dashed;
-  background: repeating-conic-gradient(
-    #ebc79e 0deg 6deg,
-    transparent 6deg 22.5deg
-  );
-  mask: radial-gradient(transparent 38%, black 40%);
+.shield,
+.ward,
+.overcharge {
+  color: #93d2ff;
 }
-.magic.resurrection {
-  border: 0;
-  color: #bafffc;
-  background: linear-gradient(90deg, transparent, #e7ffffdb, transparent);
-  box-shadow: none;
-  border-radius: 0;
+.resurrection,
+.revive,
+.sacrifice {
+  color: #a9fff2;
 }
-.magic.conjure {
-  color: #d695ff;
-  border: 7px double;
-  background: repeating-conic-gradient(#180421 0 7deg, #ba79fead 8deg 12deg);
-  mask: radial-gradient(transparent 12%, black 56%);
+.conjure,
+.summon,
+.hunt {
+  color: #cf97ff;
 }
-.surge {
-  color: #ffe06e;
-  &.magic {
-    background: white;
-    clip-path: polygon(
-      55% 0,
-      25% 55%,
-      49% 55%,
-      34% 100%,
-      81% 39%,
-      57% 39%,
-      77% 0
-    );
-  }
+.surge,
+.hourglass,
+.fortify {
+  color: #ffd76a;
 }
-.heal {
-  color: #ff709e;
-  &.magic {
-    border: 0;
-    background: radial-gradient(#fffbd2, #ff6391bb 30%, transparent 70%);
-  }
-}
-.magic.hourglass {
-  color: #ffdb86;
-  border: 8px dotted;
-  background: linear-gradient(currentColor, currentColor) center top / 3px 52%
-      no-repeat,
-    linear-gradient(currentColor, currentColor) right center / 50% 3px no-repeat;
+.heal,
+.veil {
+  color: #ff86a9;
 }
 .frost {
-  color: #bcefff;
-  &.magic {
-    border: 0;
-    background: repeating-conic-gradient(
-      currentColor 0deg 9deg,
-      transparent 10deg 45deg
-    );
-    clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
-  }
+  color: #bfeeff;
 }
-.overcharge {
-  color: #86daff;
-  &.magic {
-    border: 15px dashed;
-    background: repeating-conic-gradient(
-      #66bcff99 0 9deg,
-      transparent 10deg 30deg
-    );
-  }
+.doubleAttack {
+  color: #ffd9a3;
 }
+.blood,
+.drain,
+.harvest,
 .bloodbite {
-  color: #ff2040;
-  &.magic {
-    background: #de1842;
-    clip-path: polygon(0 0, 100% 0, 75% 100%, 65% 25%, 35% 25%, 25% 100%);
+  color: #ff4460;
+}
+.fx.casting,
+.fx.sigil,
+.fx.shockwave {
+  text-shadow: none;
+}
+
+.incantation,
+.number {
+  z-index: 3;
+  font: 700 21px var(--display);
+  white-space: nowrap;
+  color: #ffe9bd;
+  letter-spacing: 1.5px;
+  text-shadow: 0 0 4px black, 0 2px 8px black, 0 0 20px black;
+}
+.incantation {
+  margin-top: 78px;
+  padding: 3px 34px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #080509d9 25% 75%,
+    transparent
+  );
+}
+.number {
+  z-index: 4;
+  font-size: 44px;
+  letter-spacing: 0;
+  color: #fff2dc;
+  text-shadow: 0 2px 3px #640306, 0 0 9px red, 0 0 22px #a20c0c;
+  &.heavy {
+    font-size: 62px;
+    color: #ffdb9e;
   }
 }
-.briars {
-  color: #80ffa6;
-  &.magic {
-    border-radius: 12% 55%;
-    border: 12px double;
-  }
-}
-.orb.sale {
-  color: #ffd983;
-  background: radial-gradient(#fff6b6, #ffbe34 60%, #6d370a);
-  border: 4px ridge #f5ce85;
+.gain {
+  font-size: 34px;
+  color: #c9ffe8;
+  text-shadow: 0 2px 4px black, 0 0 12px #05c779;
 }

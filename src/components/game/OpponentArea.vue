@@ -1,7 +1,8 @@
 <template>
   <section class="base opponent" aria-label="Opponent">
     <PlayerStats
-      :opponent="opponent"
+      opponent
+      :hero="opponent"
       :player="player"
       :hero-damage="heroDamage"
       :can-target-hero="canTargetHero"

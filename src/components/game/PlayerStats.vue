@@ -10,7 +10,7 @@
       "
       @click="$emit('attack')"
     >
-      <img :src="opponent ? opponent.portrait : assets.portraits.user" alt="" />
+      <img :src="hero.portrait" alt="" />
       <span
         v-if="opponent && !canTargetHero"
         class="enemy-power"
@@ -28,7 +28,7 @@
       }}</span>
     </button>
     <div class="vitals">
-      <small v-if="opponent">{{ opponent.title }}</small>
+      <small v-if="opponent">{{ hero.title }}</small>
       <div v-else class="hero-heading">
         <small>Your hero</small>
         <strong :key="phase" class="phase" :data-phase="phase" role="status">{{
@@ -36,14 +36,23 @@
         }}</strong>
       </div>
       <h2>{{ name }}</h2>
-      <div class="health" title="Health">
+      <div
+        class="health"
+        :class="{ dying: player.health <= perilHealth }"
+        title="Health"
+      >
         <i
+          v-for="layer in ['wound', 'blood']"
+          :key="layer"
+          :class="layer"
           :style="{
             transform: 'scaleX(' + player.health / rules.startingHealth + ')',
           }"
         ></i>
-        <Heart :size="15" fill="currentColor" />{{ player.health }} /
-        {{ rules.startingHealth }}
+        <Heart :size="15" fill="currentColor" /><b :key="player.health">{{
+          player.health
+        }}</b>
+        / {{ rules.startingHealth }}
       </div>
       <div class="resources">
         <span
@@ -82,7 +91,7 @@
         ><Scan :size="14" /> Trap</span
       >
     </div>
-    <p v-else-if="opponent" class="specialty">{{ opponent.specialty }}</p>
+    <p v-else-if="opponent" class="specialty">{{ hero.specialty }}</p>
   </div>
 </template>
 <script setup>
@@ -97,11 +106,13 @@ import {
   Scan,
 } from "@lucide/vue";
 import { assets, rules } from "../../config/index.js";
+import { perilHealth } from "../../config/score.js";
 
 /* === Hero identity and resources === */
 const props = defineProps({
   player: { type: Object, required: true },
-  opponent: Object,
+  hero: { type: Object, required: true },
+  opponent: Boolean,
   heroDamage: Number,
   phase: String,
   canTargetHero: Boolean,
@@ -111,5 +122,5 @@ const powerLabel = computed(() => {
   const power = props.player.power;
   return `${power.name} · ${power.cost} energy · ${power.damage} damage. ${power.description}`;
 });
-const name = computed(() => (props.opponent ? props.opponent.name : "You"));
+const name = computed(() => props.hero.name);
 </script>
