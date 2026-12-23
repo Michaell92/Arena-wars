@@ -23,8 +23,8 @@
         !heroDamage
           ? "Blocked"
           : heroDamage >= player.health
-          ? "Lethal"
-          : "−" + heroDamage + " HP"
+            ? "Lethal"
+            : "−" + heroDamage + " HP"
       }}</span>
     </button>
     <div class="vitals">

@@ -3,5 +3,5 @@
 </template>
 
 <style lang="scss">
-@import "./scss/style.scss";
+@use "./scss/style.scss";
 </style>

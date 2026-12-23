@@ -69,8 +69,10 @@
   border-radius: 6px;
   box-shadow: 0 10px 26px #000a;
   overflow: hidden;
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.35s ease, border-color 0.35s ease;
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s ease,
+    border-color 0.35s ease;
   animation: ascend 0.8s calc(0.1s + var(--index) * 0.09s)
     cubic-bezier(0.22, 1, 0.36, 1) backwards;
   input {
@@ -84,7 +86,10 @@
   &.chosen {
     transform: translateY(-9px);
     border-color: #ffe5a6;
-    box-shadow: 0 0 0 2px #ffdc8f, 0 0 34px 4px #f0a93c66, 0 18px 34px #000c;
+    box-shadow:
+      0 0 0 2px #ffdc8f,
+      0 0 34px 4px #f0a93c66,
+      0 18px 34px #000c;
   }
   &:focus-within:has(:focus-visible) {
     outline: 2px solid white;
@@ -101,7 +106,9 @@
     height: 100%;
     object-fit: cover;
     filter: saturate(0.55) brightness(0.62);
-    transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1), filter 0.45s ease;
+    transition:
+      transform 1.1s cubic-bezier(0.22, 1, 0.36, 1),
+      filter 0.45s ease;
   }
   :hover > & img {
     filter: saturate(0.85) brightness(0.88);
@@ -184,7 +191,10 @@
       object-fit: cover;
       border-radius: 50%;
       border: 3px solid #ffe0a3;
-      box-shadow: 0 0 0 7px #0b0f15, 0 0 0 9px #996f3e, 0 0 70px var(--glow);
+      box-shadow:
+        0 0 0 7px #0b0f15,
+        0 0 0 9px #996f3e,
+        0 0 70px var(--glow);
     }
   }
   figcaption {
@@ -193,7 +203,9 @@
     text-shadow: 0 2px 12px black;
     small {
       display: block;
-      font: 700 clamp(13px, 1.3vw, 17px) "Alegreya Sans", sans-serif;
+      font:
+        700 clamp(13px, 1.3vw, 17px) "Alegreya Sans",
+        sans-serif;
       color: var(--gold);
     }
   }
@@ -323,7 +335,9 @@
   }
   strong {
     font: 700 clamp(24px, 3.6vw, 46px) var(--display);
-    text-shadow: 0 0 26px var(--tint), 0 2px 5px black;
+    text-shadow:
+      0 0 26px var(--tint),
+      0 2px 5px black;
     animation: proclaim 1.35s both cubic-bezier(0.22, 1, 0.36, 1);
   }
 }

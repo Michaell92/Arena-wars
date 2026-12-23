@@ -137,10 +137,15 @@
 .hand .available {
   --aura: #ffce67;
   transform: translateY(-5px);
-  box-shadow: 0 0 0 2px #fff0b5, 0 0 16px 3px #fba22680, 0 9px 12px black;
+  box-shadow:
+    0 0 0 2px #fff0b5,
+    0 0 16px 3px #fba22680,
+    0 9px 12px black;
   &.spell-card {
     --aura: #dab3ff;
-    box-shadow: 0 0 0 2px #f2dcff, 0 0 17px 4px #ad6fff88;
+    box-shadow:
+      0 0 0 2px #f2dcff,
+      0 0 17px 4px #ad6fff88;
   }
   &:hover,
   &.selected {
@@ -217,7 +222,10 @@
   height: var(--size);
   border-radius: 50%;
   background: #190913;
-  box-shadow: 0 0 0 1px #b18348, 0 4px 8px #000b, 0 0 14px #edb55651;
+  box-shadow:
+    0 0 0 1px #b18348,
+    0 4px 8px #000b,
+    0 0 14px #edb55651;
   img {
     width: 100%;
     display: block;
@@ -255,7 +263,10 @@
   }
   &:enabled:hover,
   &[aria-pressed="true"] {
-    box-shadow: 0 0 0 2px #fff7bc, 0 0 18px #f8b549, 0 0 5px 6px #ffd2776b;
+    box-shadow:
+      0 0 0 2px #fff7bc,
+      0 0 18px #f8b549,
+      0 0 5px 6px #ffd2776b;
   }
   &[aria-pressed="true"] {
     transform: translateY(-4px) scale(1.08);

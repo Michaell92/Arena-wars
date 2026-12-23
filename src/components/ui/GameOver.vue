@@ -37,6 +37,6 @@ const result = computed(
         message: "Neither hero has monsters left.",
         icon: Swords,
       },
-    }[props.winner])
+    })[props.winner]
 );
 </script>

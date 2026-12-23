@@ -1,14 +1,14 @@
 # ArenaWars
 
-A Vue 3 monster card duel. Choose one of four heroes and face a randomly selected rival. Use Node 24 for the built-in test runner. The legacy Vue CLI plugins need npm's legacy peer resolution.
+A Vue 3 monster card duel. Choose one of four heroes and face a randomly selected rival. Built with Vite and Node 26.
 
 ```sh
 nvm use
-npm ci --legacy-peer-deps
-npm run serve
+npm ci
+npm run dev
 ```
 
-Run `npm test` for the engine, AI and composables, `npm run lint -- --no-fix` for linting and `npm run build` for a production build in `dist/`.
+Run `npm test` for the engine, AI and composables, `npm run lint` for linting and `npm run build` for a production build in `dist/`. `npm run preview` serves that build locally.
 
 ## Playing a match
 

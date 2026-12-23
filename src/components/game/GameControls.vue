@@ -15,8 +15,8 @@
         game.winner
           ? "Game over"
           : game.active === "user"
-          ? "Your turn"
-          : "Enemy turn"
+            ? "Your turn"
+            : "Enemy turn"
       }}</strong>
     </div>
     <nav aria-label="Match controls">
@@ -92,7 +92,7 @@ const props = defineProps({
 defineEmits(["toggle", "restart", "log", "sound"]);
 
 const soundIcon = computed(
-  () => ({ full: Music, effects: Volume2, off: VolumeX }[props.soundMode])
+  () => ({ full: Music, effects: Volume2, off: VolumeX })[props.soundMode]
 );
 const soundLabel = computed(
   () =>
@@ -100,6 +100,6 @@ const soundLabel = computed(
       full: "Music and effects on. Turn music off",
       effects: "Effects only. Mute sound",
       off: "Sound off. Turn music and effects on",
-    }[props.soundMode])
+    })[props.soundMode]
 );
 </script>

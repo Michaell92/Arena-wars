@@ -50,10 +50,10 @@ export function useBattlefield(game, moves, selection, play) {
       status: card.frozen
         ? "Frozen"
         : card.ready
-        ? ""
-        : card.attacks
-        ? "Spent"
-        : "Resting",
+          ? ""
+          : card.attacks
+            ? "Spent"
+            : "Resting",
     }))
   );
   const power = computed(() => {

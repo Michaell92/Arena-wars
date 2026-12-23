@@ -1,5 +1,5 @@
 import { ref, onScopeDispose } from "vue";
-import { monsters } from "../config/index.js";
+import { assets, monsters } from "../config/index.js";
 import { moodFor } from "../config/score.js";
 import { soundCues } from "../config/soundCues.js";
 import { soundscape } from "../config/soundscape.js";
@@ -57,7 +57,7 @@ export function useGameAudio() {
       mixer = createMixer(context);
       conductor = createConductor(context, mixer.music);
       conductor.setMood(mood);
-      recording = fetch((process.env.BASE_URL || "/") + "audio/arena.mp3")
+      recording = fetch(assets.recording)
         .then((res) => res.arrayBuffer())
         .then((bytes) => context.decodeAudioData(bytes))
         .catch(() => null);

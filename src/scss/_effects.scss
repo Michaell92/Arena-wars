@@ -32,12 +32,16 @@
 .lunge {
   z-index: 2;
   border-radius: 5% / 3.33%;
-  box-shadow: 0 26px 34px #000c, 0 0 26px #ffb35a80;
+  box-shadow:
+    0 26px 34px #000c,
+    0 0 26px #ffb35a80;
 }
 .casting {
   z-index: 2;
   border-radius: 5% / 3.33%;
-  box-shadow: 0 0 34px 8px currentColor, 0 24px 34px #000c;
+  box-shadow:
+    0 0 34px 8px currentColor,
+    0 24px 34px #000c;
 }
 .flight {
   z-index: 2;
@@ -67,7 +71,9 @@
 .landing {
   border: 2px solid #ffe3a2;
   border-radius: 5% / 3.33%;
-  box-shadow: 0 0 24px 4px #ffc45e, inset 0 0 22px #ffc45e99;
+  box-shadow:
+    0 0 24px 4px #ffc45e,
+    inset 0 0 22px #ffc45e99;
 }
 .fragment {
   z-index: 1;
@@ -94,7 +100,9 @@
   border: 2px solid #ffe1a0;
   border-left-color: transparent;
   border-right-color: transparent;
-  box-shadow: 0 0 24px #ffba57, inset 0 0 22px #ffba5799;
+  box-shadow:
+    0 0 24px #ffba57,
+    inset 0 0 22px #ffba5799;
 }
 .saber {
   width: 172px;
@@ -142,7 +150,9 @@
   height: 120px;
   border-radius: 50%;
   border: 3px solid;
-  box-shadow: 0 0 26px, inset 0 0 26px;
+  box-shadow:
+    0 0 26px,
+    inset 0 0 26px;
 }
 
 // The rune circle under every spell takes the color of its magic.
@@ -258,7 +268,10 @@
   white-space: nowrap;
   color: #ffe9bd;
   letter-spacing: 1.5px;
-  text-shadow: 0 0 4px black, 0 2px 8px black, 0 0 20px black;
+  text-shadow:
+    0 0 4px black,
+    0 2px 8px black,
+    0 0 20px black;
 }
 .incantation {
   margin-top: 78px;
@@ -275,7 +288,10 @@
   font-size: 44px;
   letter-spacing: 0;
   color: #fff2dc;
-  text-shadow: 0 2px 3px #640306, 0 0 9px red, 0 0 22px #a20c0c;
+  text-shadow:
+    0 2px 3px #640306,
+    0 0 9px red,
+    0 0 22px #a20c0c;
   &.heavy {
     font-size: 62px;
     color: #ffdb9e;
@@ -284,5 +300,7 @@
 .gain {
   font-size: 34px;
   color: #c9ffe8;
-  text-shadow: 0 2px 4px black, 0 0 12px #05c779;
+  text-shadow:
+    0 2px 4px black,
+    0 0 12px #05c779;
 }
