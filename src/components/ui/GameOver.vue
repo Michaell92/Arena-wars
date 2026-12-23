@@ -1,58 +1,27 @@
 <template>
-  <div id="container">
-    <h2 id="title" :class="{ red: player === 'Two', green: player === 'One' }">
-      {{ player === "Two" ? lostMessage : player === "One" ? wonMessage : "" }}
-    </h2>
-    <div id="bottom">
-      <h5 id="close" class="text-center" @click="$emit('close')">Close</h5>
-      <h5 id="new-game" class="text-center" @click="$emit('close', 'gameOver')">
-        New Game
-      </h5>
-    </div>
+  <div class="overlay">
+    <section
+      class="result"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="result-title"
+    >
+      <h2 id="result-title">{{ results[winner] }}</h2>
+      <div class="actions">
+        <button @click="$emit('close')">Close</button>
+        <button @click="$emit('restart')">New Game</button>
+      </div>
+    </section>
   </div>
 </template>
 
-<script>
-export default {
-  props: {
-    player: {
-      type: String,
-      required: true,
-    },
-  },
-  data() {
-    return {
-      wonMessage: "Congratulations, you won!",
-      lostMessage: "Tough luck, you lost!",
-    };
-  },
+<script setup>
+/* === Match result === */
+defineProps({ winner: { type: String, required: true } });
+defineEmits(["close", "restart"]);
+const results = {
+  user: "Congratulations, you won!",
+  ai: "Tough luck, you lost!",
+  draw: "Draw! No monsters left.",
 };
 </script>
-
-<style scoped>
-#bottom {
-  display: flex;
-  align-items: center;
-  justify-content: space-around;
-}
-
-#title {
-  margin-bottom: 30px;
-}
-
-.red {
-  color: red;
-}
-
-.green {
-  color: green;
-}
-
-#close,
-#new-game {
-  cursor: pointer;
-  border-bottom: 3px solid lightblue;
-  border-radius: 10px;
-  padding: 2px 5px;
-}
-</style>

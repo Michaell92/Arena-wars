@@ -1,13 +1,55 @@
-@import 'utilities';
-@import 'variables';
-@import 'nav';
-@import 'landingPage';
-@import 'card';
-
 * {
   margin: 0;
-  padding: 0;
   box-sizing: border-box;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  background-color: $light-color;
 }
+body {
+  background: #f6f5fa;
+  font: 16px/1.35 "Segoe UI", sans-serif;
+  color: #271a48;
+}
+header,
+header a,
+button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+header {
+  padding: 12px 5%;
+  background: white;
+  border-bottom: 3px solid #7043be;
+  justify-content: space-between;
+  a {
+    color: inherit;
+    font-weight: 700;
+    text-decoration: none;
+    &:first-child {
+      font-size: 22px;
+    }
+  }
+}
+button {
+  font: inherit;
+  font-weight: 600;
+  color: white;
+  background: #54348d;
+  border: 0;
+  border-radius: 8px;
+  padding: 8px 14px;
+  justify-content: center;
+  &:enabled {
+    cursor: pointer;
+  }
+  &:enabled:hover {
+    filter: brightness(1.1);
+  }
+  &:focus-visible {
+    outline: 3px solid #1483ba;
+    outline-offset: 2px;
+  }
+}
+h2 {
+  font-size: 18px;
+}
+@import "landingPage";
+@import "card";

@@ -1,16 +1,18 @@
 <template>
-  <div id="main-nav">
+  <header>
     <router-link to="/">
-      <div id="homepage">
-        <h2>ArenaWars</h2>
-        <img src="~@/assets/swords.svg" alt="Arenawars-logo" />
-      </div>
+      <img :src="assets.logo" alt="" width="32" height="32" />
+      ArenaWars
     </router-link>
-    <a href="https://github.com/michaell92/Arena-wars" target="_blank">
-      <h2>Github</h2>
-    </a>
-  </div>
+    <a
+      href="https://github.com/michaell92/Arena-wars"
+      target="_blank"
+      rel="noopener"
+      >GitHub</a
+    >
+  </header>
 </template>
 
-<style scoped lang="scss">
-</style>
+<script setup>
+import { assets } from "../../config/index.js";
+</script>

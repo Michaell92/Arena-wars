@@ -1,390 +1,133 @@
-#main {
+.arena {
+  max-width: 1400px;
+  margin: 16px auto;
+  padding: 0 3vw;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.line,
+.controls,
+.actions,
+.stats,
+.battle-log {
   display: flex;
   align-items: center;
-  justify-content: space-around;
-  flex-direction: column;
-  margin-bottom: 5rem;
-  border-radius: 10px;
-
-  #top {
-    display: flex;
-    align-items: center;
-    justify-content: space-around;
-    width: 100%;
-    margin-bottom: 20px;
-    #game-reset {
-      font-size: 24px;
-      color: $primary-2;
-      cursor: pointer;
-      font-weight: bold;
-      border-bottom: 3px solid $primary-2;
-      border-radius: 5px;
-      padding: 0 5px;
-    }
-    #switch {
-      @include flex-center;
-      p {
-        font-size: 20px;
-        color: $primary-2;
-        font-weight: bold;
-        margin-right: 10px;
-      }
-      .first,
-      .second {
-        position: absolute;
-        background: rgb(234, 231, 239);
-        top: 0;
-        right: 0;
-        bottom: 0;
-        left: 0;
-      }
-
-      .button {
-        position: relative;
-        top: 50%;
-        width: 74px;
-        height: 36px;
-        overflow: hidden;
-      }
-
-      .button,
-      .button .second {
-        border-radius: 100px;
-      }
-
-      .button.b2 {
-        border-radius: 2px;
-      }
-
-      .checkbox {
-        position: relative;
-        width: 100%;
-        height: 100%;
-        opacity: 0;
-        cursor: pointer;
-        z-index: 3;
-      }
-
-      .first {
-        z-index: 2;
-      }
-
-      .second {
-        width: 100%;
-        background-color: #ced9de;
-        transition: 0.3s ease all;
-        z-index: 1;
-      }
-
-      /* Button 1 */
-      #button-1 .first:before {
-        content: 'ON';
-        position: absolute;
-        top: 4px;
-        left: 4px;
-        width: 20px;
-        height: 10px;
-        color: #fff;
-        font-size: 10px;
-        font-weight: bold;
-        text-align: center;
-        line-height: 1;
-        padding: 9px 4px;
-        background-color: #03a9f4;
-        border-radius: 50%;
-        transition: 0.3s cubic-bezier(0.18, 0.89, 0.35, 1.15) all;
-      }
-
-      #button-1 .checkbox:checked + .first:before {
-        content: 'OFF';
-        left: 42px;
-        background-color: #f44336;
-      }
-
-      #button-1 .checkbox:checked ~ .second {
-        background-color: #fcebeb;
-      }
-
-      #button-1 .first,
-      #button-1 .first:before,
-      #button-1 .second {
-        transition: 0.3s ease all;
-      }
-    }
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.controls {
+  strong {
+    margin-right: auto;
   }
-
-  #player-1,
-  #player-2 {
-    display: flex;
-    width: 100%;
-
-    @media screen and (max-width: 500px) {
-      flex-direction: column;
-    }
+  label {
+    cursor: pointer;
   }
-  .player-main-section {
-    // display: flex;
-    width: 100%;
-    min-height: 200px;
-    border: solid 5px lightblue;
-    border-radius: 10px;
-    margin: 10px;
-    padding: 10px;
-
-    @media screen and (max-width: 500px) {
-      order: 1;
-    }
-  }
-  #player-1 .player-main-section {
-    border-color: red;
-  }
-  #player-2 .player-main-section {
-    order: 0;
-  }
-  #player-1-hand,
-  #player-2-hand {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-wrap: wrap;
-    max-height: 50vh;
-
-    @media screen and (max-width: 1200px) {
-      overflow: auto;
-    }
-  }
-  #player-1-hand {
-  }
-  #player-1-deck,
-  #player-2-deck {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    button img {
-      width: 100px;
-      cursor: pointer;
-    }
-
-    @media screen and (max-width: 500px) {
-      margin-top: 1rem;
-      flex-direction: row;
-    }
-  }
-  #player-2-deck {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-direction: column;
-    position: relative;
-
-    @media screen and (max-width: 500px) {
-      flex-direction: row;
-    }
-    #instruction {
-      position: absolute;
-      margin-top: 170px;
-      font-size: 15px;
-      font-weight: bold;
-      color: rgb(105, 56, 145);
-    }
-    #end-turn {
-      position: absolute;
-      top: 10%;
-      cursor: pointer;
-      border-bottom: 3px solid $primary-2;
-      border-radius: 5px;
-      padding: 0 2px;
-      color: $primary-2;
-      font-weight: bold;
-      font-size: 20px;
-
-      @media screen and (max-width: 500px) {
-        right: 8%;
-      }
-    }
-  }
-  .player-info {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    // width: 100%;
-    & div {
-      margin: 5px;
-      font-size: 20px;
-      font-weight: bold;
-      color: $primary-2;
-      border-radius: 10px;
-    }
-    #bot-icon {
-      width: 65px;
-      margin: 10px 0 0;
-      padding: 2px;
-      background: transparent;
-      border-radius: 10px;
-      cursor: pointer;
-    }
-    .player-right {
-      display: flex;
-    }
-    .player-hp {
-      position: relative;
-      color: green;
-    }
-    .player-energy {
-      color: blue;
-    }
-    .player-hp,
-    .player-energy {
-      border-bottom: 2px solid lightblue;
-      padding: 7px;
-      font-size: 18px;
-      & span {
-        color: $primary-2;
-        border-radius: 10px;
-      }
-    }
-  }
-
-  .player-icon {
-    @include flex-center;
-    flex-direction: column;
-    span {
-      color: red;
-    }
-  }
-  #battleground {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-direction: column;
-    min-height: 100px;
-    width: 100%;
-    border: 5px inset rgb(67 82 193 / 60%);
-    border-radius: 20px;
-    background-color: $battle-color;
-    margin: 10px;
-    padding: 10px;
-    z-index: 5;
-
-    #player-1-deployed,
-    #player-2-deployed {
-      display: flex;
-      flex-wrap: wrap;
-      max-height: 50vh;
-      background-color: $battle-color;
-      @media screen and (max-width: 1200px) {
-        overflow: auto;
-      }
-    }
-
-    h1 {
-      font-size: 35px;
-      color: rgb(235, 164, 164);
-      background-color: $battle-color;
-    }
+  input {
+    accent-color: #54348d;
   }
 }
-
-#ready-popup,
-#gameover {
+.base,
+.battlefield {
+  border-radius: 15px;
+  padding: 12px 16px;
+  background: white;
+  border: 2px solid #a2c5fb;
+}
+.line {
+  justify-content: space-between;
+}
+.opponent {
+  border-color: #eba7a7;
+}
+.hero {
+  padding: 2px 6px;
+  font-size: 18px;
+  color: #922734;
+  background: white;
+}
+.specialty,
+.stats {
+  font-size: 14px;
+}
+.stats {
+  gap: 14px;
+  b {
+    font-size: 16px;
+  }
+  span:first-child b {
+    color: #157149;
+  }
+  span:nth-child(2) b {
+    color: #2957b5;
+  }
+}
+.battlefield {
+  border-color: #9fcbc1;
+  background: #def1eb;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  min-height: 145px;
+}
+.battle-log {
+  justify-content: center;
+  color: #205247;
+  text-align: center;
+  padding: 8px 0;
+  span {
+    font-size: 14px;
+  }
+}
+.actions {
+  justify-content: center;
+  button:disabled {
+    color: #655e77;
+    background: #edebf4;
+  }
+  button:enabled img {
+    filter: invert(1);
+  }
+}
+.instruction {
+  color: #51368c;
+  font-weight: 600;
+  margin-top: 10px;
+  text-align: center;
+}
+.overlay {
   position: fixed;
-  z-index: 10;
-  top: 50%;
-  left: 50%;
-  margin-right: -50%;
-  transform: translate(-50%, -50%);
-  // transition: opacity 1s linear;
-  border: 5px solid $primary-2;
-  border-radius: 10px;
-  font-size: 30px;
-  font-weight: bold;
-  color: $primary-2;
-  padding: 10px;
+  inset: 0;
+  background: #20193988;
+  display: grid;
+  place-items: center;
 }
-
-.attackable {
-  box-shadow: 2px 2px 28px rgba(227, 45, 45, 0.7);
-}
-
-.fade-out-enter-active,
-.fade-out-leave-active {
-  transition: opacity 0.5s ease-in-out;
-}
-
-.fade-out-enter-from,
-.fade-out-leave-to {
-  opacity: 0;
-}
-
-#arrow {
-  position: absolute;
-  margin-top: 180px;
-  border: ridge rgb(159, 10, 159);
-  border-width: 0 10px 10px 0;
-  padding: 15px;
-  border-radius: 7px;
-  opacity: 0.9;
-  animation: float 1.5s linear infinite;
-}
-
-@keyframes float {
-  0% {
-    transform: translateY(0) rotate(-135deg);
-  }
-  50% {
-    transform: translateY(40%) rotate(-135deg);
-  }
-  100% {
-    transform: translateY(0) rotate(-135deg);
+.result {
+  padding: 32px;
+  background: white;
+  border-radius: 16px;
+  text-align: center;
+  h2 {
+    margin-bottom: 22px;
   }
 }
-
-// Animations
-
-#deployInstruction,
-#fightInstruction {
-  font-size: 18px;
-  font-weight: bold;
-  color: #fff;
-  margin: 20px auto 0 auto;
-  width: fit-content;
-  padding: 10px;
-  background-color: rgb(117, 118, 221);
-  border-radius: 10px;
-}
-
-#fightInstruction {
-  // background-color: rgb(214, 237, 229);
-}
-
-// Attack info
-
-.attack-info-player {
-  position: absolute;
-  z-index: 1;
-  left: 50%;
-  top: 0;
-  transform: translateX(-50%, -50%);
-  color: red;
-  background: transparent;
-  font-size: 18px;
-  font-family: Verdana, Geneva, Tahoma, sans-serif;
-  font-weight: bold;
-}
-
-// .attack-message-enter-active {
-//   transition: all 0.2s ease-out;
-// }
-
-.attack-message-leave-active {
-  transition: all 1s ease;
-}
-
-// .attack-message-enter-from {
-//   opacity: 0;
-// }
-
-.attack-message-leave-to {
-  opacity: 0;
-  top: -50px;
+@media (max-width: 720px) {
+  .base,
+  .battlefield {
+    padding: 10px;
+  }
+  .line {
+    justify-content: center;
+  }
+  .specialty {
+    text-align: center;
+  }
+  .stats {
+    gap: 8px;
+    font-size: 13px;
+    justify-content: center;
+  }
+  .controls {
+    font-size: 14px;
+  }
 }

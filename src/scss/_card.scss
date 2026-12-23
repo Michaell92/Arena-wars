@@ -1,145 +1,77 @@
-#main-card {
-  overflow: visible;
-}
-
-.battleColor {
-  background-color: $battle-color;
-}
-
-#card-container {
-  position: relative;
+.cards {
   display: flex;
-  overflow: visible;
+  overflow-x: auto;
+  gap: 10px;
+  &:not(:empty) {
+    padding: 10px 6px;
+  }
+  > :first-child {
+    margin-left: auto;
+  }
+  > :last-child {
+    margin-right: auto;
+  }
+}
+.monster {
+  flex: 0 0 144px;
+  position: relative;
+  flex-direction: column;
+  gap: 3px;
+  justify-content: space-between;
+  border: 4px double #776691;
+  padding: 7px;
+  background: #f4f9ff;
+  font-size: 12px;
+  line-height: 1.2;
+  color: #332454;
+  min-height: 185px;
+  user-select: none;
+  animation: appear 0.2s ease-out;
+  strong {
+    color: #832233;
+    font-size: 13px;
+  }
+  .spell {
+    font-weight: 400;
+    font-size: 12px;
+  }
+  &:enabled {
+    border-color: #46239b;
+    background: white;
+  }
+  &.selected {
+    outline: 3px solid #8852fa;
+    transform: translateY(-3px);
+  }
+}
+.card-heading,
+.card-stats {
+  display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-direction: column;
-  background: aliceblue;
-  width: 130px;
-  height: 210px;
-  padding: 5px;
-  margin: 5px;
-  border: 8px double rgb(42, 16, 89);
-  border-radius: 10px;
-  cursor: pointer;
-
-  & #card-main {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-direction: column;
-
-    img {
-      width: 40px;
-    }
-    #card-name {
-      font-family: 'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande',
-        'Lucida Sans Unicode', Geneva, Verdana, sans-serif;
-      color: darkred;
-      margin: 5px 0;
-      font-size: 13px;
-    }
-    #desc {
-      font-size: 10px;
-      color: blue;
-    }
+  width: 100%;
+}
+.card-heading {
+  color: #225e62;
+  text-transform: capitalize;
+}
+.card-stats b {
+  padding: 3px 5px;
+  background: #e1e5fe;
+  color: #314e9d;
+  border-radius: 5px;
+}
+.card-status {
+  font-size: 11px;
+  color: #715227;
+}
+.targetable {
+  outline: 3px solid #db4747;
+  outline-offset: 1px;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
   }
-
-  & #card-top-info,
-  & #card-bottom-info {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    position: relative;
-
-    & > span:nth-child(2) {
-      position: absolute;
-      left: 50%;
-      transform: translateX(-50%);
-    }
-
-    & span {
-      font-size: 8px;
-      font-weight: bold;
-      border: 2px solid orange;
-      border-radius: 5px;
-      padding: 2px 3px;
-    }
-  }
-
-  #card-top-info {
-    #card-health {
-      border-color: lightblue;
-    }
-    #card-class {
-      border-color: lightblue;
-    }
-  }
-
-  #card-bottom-info {
-    #card-cost {
-      border: 3px solid darkmagenta;
-      font-size: 13px;
-    }
-  }
-}
-
-// Error info
-
-.cardActive {
-  transform: scale(1.02);
-  box-shadow: 1px 1px 27px -2px rgba(96, 0, 255, 0.7);
-}
-
-.attackable {
-  box-shadow: 1px 1px 18px -2px rgba(227, 45, 45, 0.7);
-}
-
-.errorActive {
-  position: absolute;
-  color: red;
-  font-size: 15px;
-  font-weight: bold;
-}
-
-.error-fade-enter-active,
-.error-fade-leave-active {
-  transition: opacity 1s ease-in-out;
-}
-
-.error-fade-enter-from,
-.error-fade-leave-to {
-  opacity: 0;
-}
-
-// Attack info
-
-.attack-info {
-  position: absolute;
-  z-index: 1;
-  left: 50%;
-  top: 0;
-  transform: translateX(-50%, -50%);
-  color: red;
-  background: transparent;
-  font-size: 20px;
-  font-family: Verdana, Geneva, Tahoma, sans-serif;
-  font-weight: bold;
-}
-
-// .attack-message-enter-active {
-//   transition: all 0.2s ease-out;
-// }
-
-.attack-message-leave-active {
-  transition: all 1s ease;
-}
-
-// .attack-message-enter-from {
-//   opacity: 0;
-// }
-
-.attack-message-leave-to {
-  opacity: 0;
-  top: -50px;
 }

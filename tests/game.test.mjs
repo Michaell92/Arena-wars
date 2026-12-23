@@ -1,0 +1,55 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { effectScope } from "vue";
+import { useGame } from "../src/composables/useGame.js";
+import { rules } from "../src/config/index.js";
+import { place, position } from "./fixtures.mjs";
+
+test("AI steps run once, reject player input, and cancel on restart or disposal", (context) => {
+  context.mock.timers.enable({ apis: ["setTimeout"] });
+  const scope = effectScope();
+  const view = scope.run(useGame);
+  view.drawCard();
+  view.endTurn();
+  const afterDraw = view.game.value;
+  assert.equal(afterDraw.active, "ai");
+  view.endTurn();
+  view.drawCard();
+  assert.equal(view.game.value, afterDraw);
+  context.mock.timers.tick(rules.aiStepDelayMs);
+  assert.equal(view.game.value.ai.hand.length, rules.openingHand + 1);
+  view.startNewGame();
+  const reset = view.game.value;
+  context.mock.timers.tick(rules.aiStepDelayMs);
+  assert.equal(view.game.value, reset);
+  assert.equal(view.canDraw.value, true);
+  view.drawCard();
+  view.endTurn();
+  const pending = view.game.value;
+  scope.stop();
+  context.mock.timers.tick(rules.aiStepDelayMs);
+  assert.equal(view.game.value, pending);
+});
+
+test("hand and attacker selections are exclusive and clear after each action", () => {
+  const scope = effectScope();
+  const view = scope.run(useGame);
+  const state = position();
+  const mist = place(state.user, "mistbeast");
+  const ember = place(state.user, "emberfang", "hand");
+  view.game.value = state;
+  view.selectAttacker(mist);
+  assert.ok(view.canAttackHero.value && view.canSacrifice.value);
+  view.deployCard(ember);
+  assert.equal(view.canAttackHero.value, false);
+  view.attack("hero");
+  assert.equal(view.game.value, state);
+  view.deployCard(ember);
+  assert.equal(view.game.value.user.board.length, 2);
+  assert.equal(view.selection.value, null);
+  view.selectAttacker(mist);
+  view.sacrifice();
+  assert.equal(view.game.value.user.graveyard[0].id, mist);
+  assert.equal(view.game.value.active, "ai");
+  scope.stop();
+});
