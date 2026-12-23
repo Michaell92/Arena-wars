@@ -8,7 +8,8 @@ function searchLimits(style) {
 
 function rankedMoves(state, search) {
   const maximizing = state.active === search.side;
-  return search.legalMoves(state)
+  return search
+    .legalMoves(state)
     .map((move) => {
       const next = search.simulateMove(state, move, search.random);
       return {
@@ -81,15 +82,36 @@ function searchPosition(state, search, remaining, alpha, beta) {
   return best;
 }
 
-function planningState(state) {
-  const copy = { ...state };
-  // Hands are public. Replace hidden deck order with a stable ordering so
-  // future draws and random summons do not leak the actual top card.
-  for (const side of ["user", "ai"]) {
-    const deck = state[side].deck.slice().sort((left, right) => left.id.localeCompare(right.id));
-    copy[side] = { ...state[side], deck };
-  }
-  return copy;
+// Build a plausible opposing hand from public information alone. Use two
+// different deals, held constant across all moves in each search branch.
+function planningState(state, deckFor, roll) {
+  const side = state.active;
+  const other = side === "ai" ? "user" : "ai";
+  const own = state[side];
+  const rival = state[other];
+  const revealed = new Set(
+    [...rival.board, ...rival.graveyard, ...rival.spentSpells].map(
+      (card) => card.id
+    )
+  );
+  const unseen = deckFor(other).filter((card) => !revealed.has(card.id));
+  const offset = Math.floor(roll * unseen.length);
+  const pool = unseen.slice(offset).concat(unseen.slice(0, offset));
+  const hand = pool.splice(0, rival.hand.length);
+  return {
+    ...state,
+    events: [],
+    [side]: {
+      ...own,
+      deck: own.deck.slice().sort((a, b) => a.id.localeCompare(b.id)),
+    },
+    [other]: {
+      ...rival,
+      hand,
+      deck: pool.slice(0, rival.deck.length),
+      sold: [],
+    },
+  };
 }
 
 function riskAdjustedScore(scores, style) {
@@ -100,12 +122,12 @@ function riskAdjustedScore(scores, style) {
 
 // Rank every legal move before spending the deeper search budget. Even on
 // crowded boards keep all deployments, passes and sacrifices for planning.
-function openingMoves(position, moves, branches) {
+function openingMoves(moves, branches) {
   const search = branches[0];
   const { side, style, width } = search;
   return moves
     .map((move) => {
-      const outcomes = branches.map(({ random }) =>
+      const outcomes = branches.map(({ random, position }) =>
         search.simulateMove(position, move, random)
       );
       const scores = outcomes.map((next) => search.score(next, side, style));
@@ -119,17 +141,22 @@ export function chooseMove(state, style, engine) {
   const moves = engine.legalMoves(state);
   if (moves.length < 2) return moves[0] || null;
 
-  const position = planningState(state);
-  const search = { ...engine, ...searchLimits(style), side: state.active, style };
+  const search = {
+    ...engine,
+    ...searchLimits(style),
+    side: state.active,
+    style,
+  };
   // Use the same luck scenarios for each move. Rotghoul gets both a
   // successful and a failed extra-attack roll, without consuming live RNG.
   const branches = [0.25, 0.75].map((roll) => ({
     ...search,
+    position: planningState(state, engine.deckFor, roll),
     random: () => roll,
   }));
   let bestMove;
   let bestScore = -Infinity;
-  for (const { move, outcomes } of openingMoves(position, moves, branches)) {
+  for (const { move, outcomes } of openingMoves(moves, branches)) {
     const remaining =
       move.type === "endTurn" ? search.responses : search.actions - 1;
     const scores = outcomes.map((next, index) =>

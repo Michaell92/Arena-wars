@@ -1,55 +1,96 @@
+:root {
+  color-scheme: dark;
+  --display: "Cinzel", Georgia, serif;
+  --gold: #f0cc86;
+  --ivory: #fff1d1;
+  --ice: #85efff;
+  --rim: #a47a43;
+  --ink: #070e18;
+}
 * {
-  margin: 0;
   box-sizing: border-box;
+  margin: 0;
 }
 body {
-  background: #f6f5fa;
-  font: 16px/1.35 "Segoe UI", sans-serif;
-  color: #271a48;
+  background: var(--ink);
+  color: var(--ivory);
+  font: 500 17px/1.2 "Alegreya Sans", sans-serif;
 }
-header,
-header a,
-button {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-header {
-  padding: 12px 5%;
-  background: white;
-  border-bottom: 3px solid #7043be;
-  justify-content: space-between;
-  a {
-    color: inherit;
-    font-weight: 700;
-    text-decoration: none;
-    &:first-child {
-      font-size: 22px;
-    }
-  }
-}
-button {
+button,
+a {
+  color: inherit;
   font: inherit;
-  font-weight: 600;
-  color: white;
-  background: #54348d;
-  border: 0;
-  border-radius: 8px;
-  padding: 8px 14px;
-  justify-content: center;
-  &:enabled {
-    cursor: pointer;
-  }
-  &:enabled:hover {
-    filter: brightness(1.1);
-  }
-  &:focus-visible {
-    outline: 3px solid #1483ba;
-    outline-offset: 2px;
-  }
+  touch-action: manipulation;
 }
-h2 {
-  font-size: 18px;
+button {
+  border: 0;
+  padding: 0;
+  background: none;
+}
+button:enabled,
+a {
+  cursor: pointer;
+}
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 3px;
+}
+button:disabled,
+button[aria-disabled="true"] {
+  cursor: default;
+}
+h1,
+h2,
+h3,
+.brand,
+.command {
+  font-family: var(--display);
+  font-weight: 700;
+}
+svg {
+  flex: none;
+  vertical-align: middle;
+}
+.command {
+  display: inline-flex;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  padding: 11px 19px;
+  gap: 8px;
+  white-space: nowrap;
+  color: var(--ivory);
+  font-size: 15px;
+  letter-spacing: 0.4px;
+  background: linear-gradient(#3b2d20, #1e1715 56%, #483021);
+  border: 1px solid var(--gold);
+  outline: 1px solid #936631;
+  outline-offset: 2px;
+  box-shadow: 0 4px 15px #000b, inset 0 0 0 2px #0a0806;
+  border-radius: 4px;
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+  &:hover:enabled {
+    color: white;
+    background: linear-gradient(#8d5c2b, #492c1c);
+  }
+  &:disabled {
+    opacity: 0.55;
+  }
 }
 @import "landingPage";
 @import "card";
+@import "effects";
+@import "responsive";
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

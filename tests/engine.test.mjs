@@ -7,6 +7,7 @@ import {
   players,
   rules,
   spells,
+  spellCards,
 } from "../src/config/index.js";
 import {
   applyMove,
@@ -23,8 +24,16 @@ test("each monster has a unique key, visible artwork and a spell", () => {
   for (const card of monsters) {
     assert.ok(card.description && spells[card.spell]);
     assert.ok(existsSync("public" + card.image));
+    assert.ok(existsSync("public" + assets.frames[card.race]));
+    assert.ok(card.magic.title);
   }
-  for (const image of [assets.battlefield, ...Object.values(assets.portraits), assets.deck])
+  for (const image of [
+    assets.battlefield,
+    assets.rose,
+    assets.feathers,
+    ...Object.values(assets.portraits),
+    assets.deck,
+  ])
     assert.ok(existsSync("public" + image));
 });
 
@@ -46,7 +55,7 @@ test("each reset starts fresh, rolls an opponent and isolates the decks", () => 
 });
 
 test("both sides draw once, wait a turn to deploy and wait another to attack", () => {
-  let game = {...position(), needsDraw:true};
+  let game = { ...position(), needsDraw: true };
   assert.deepEqual(legalMoves(game), [{ side: "user", type: "draw" }]);
   assert.throws(() => applyMove(game, { side: "ai", type: "draw" }), /Illegal/);
   assert.throws(() => step(game, "endTurn"), /Illegal/);
@@ -58,11 +67,15 @@ test("both sides draw once, wait a turn to deploy and wait another to attack", (
   game = step(game, "endTurn");
   assert.equal(game.user.energy, rules.startingEnergy + rules.energyPerTurn);
   game = step(game, "draw");
-  assert.deepEqual(legalMoves(game), [{ side: "ai", type: "endTurn" }]);
+  assert.ok(!legalMoves(game).some((move) => move.type === "deploy"));
+  assert.ok(legalMoves(game).some((move) => move.type === "heroAttack"));
   game = step(step(game, "endTurn"), "draw");
   const before = game;
   game = step(game, "deploy", id);
-  assert.equal(game.user.energy, before.user.energy - cost);
+  assert.equal(
+    game.user.energy,
+    Number((before.user.energy - cost).toFixed(1))
+  );
   assert.equal(game.user.hand.length, 1);
   assert.equal(before.user.board.length, 0);
   assert.throws(() => step(game, "attack", id, "hero"), /Illegal/);
@@ -179,12 +192,82 @@ test("Hellwing heals up to the cap and direct lethal freezes play", () => {
   assert.equal(legalMoves(result).length, 0);
 });
 
-test("sacrificing the last remaining card ends an otherwise endless match", () => {
+test("after the last sacrifice, heroes can still finish the match", () => {
   const game = position();
   const id = place(game.user, "mistbeast");
   game.user.deck = [];
   game.ai.deck = [];
   const result = step(game, "sacrifice", id);
-  assert.equal(result.winner, "draw");
-  assert.deepEqual(legalMoves(result), []);
+  assert.equal(result.winner, null);
+  assert.equal(step(result, "heroAttack", undefined, "hero").ai.health, 97);
+});
+
+test("each opening hand has an affordable option after drawing", () => {
+  for (let seed = 1; seed <= 60; seed++) {
+    let value = seed;
+    const game = createGame(
+      () => (value = (value * 16807) % 2147483647) / 2147483647
+    );
+    for (const player of [game.user, game.ai]) {
+      assert.equal(player.hand.length, rules.openingHand);
+      assert.equal(
+        player.hand.length + player.deck.length,
+        monsters.length + spellCards.length
+      );
+      assert.ok(
+        player.hand.some((card) => card.cost <= player.energy && card.ready)
+      );
+    }
+    assert.ok(
+      legalMoves(step(game, "draw")).some((move) => move.type === "deploy")
+    );
+  }
+});
+
+test("spell events identify caster, target and actual outcome for the UI", () => {
+  const game = position();
+  const summoner = place(game.user, "dreambrood", "hand");
+  game.user.deck = game.user.deck.filter((card) => card.key === "emberfang");
+  const summoned = game.user.deck[0].id;
+  const result = step(game, "deploy", summoner);
+  const [, summon, bolt] = result.events;
+  assert.equal(summon.source, summoner);
+  assert.equal(summon.target, summoned);
+  assert.equal(bolt.spell, "firebolt");
+  assert.equal(bolt.source, summoned);
+  assert.equal(bolt.target, "ai");
+  assert.equal(bolt.amount, -spells.firebolt.damage);
+  assert.equal(game.events.length, 0);
+});
+
+test("Buffalo casts Fortify once on crossing its health threshold", () => {
+  const game = position();
+  const first = place(game.user, "emberfang");
+  const second = place(game.user, "mistbeast");
+  const target = place(game.ai, "netherBuffalo", "board", { health: 8 });
+  const hit = step(game, "attack", first, target);
+  assert.equal(hit.events[1].spell, "fortify");
+  assert.equal(hit.events[1].target, target);
+  assert.equal(step(hit, "attack", second, target).events.length, 1);
+});
+
+test("Lady Lenore protects her hero from strikes and spells, then heals on death", () => {
+  let game = position();
+  const lenore = place(game.ai, "ladyLenore");
+  const bolt = place(game.user, "emberfang", "hand");
+  const striker = place(game.user, "hellwing");
+  const finisher = place(game.user, "netherBuffalo");
+  game = step(game, "deploy", bolt);
+  assert.equal(game.ai.health, rules.startingHealth - 2);
+  assert.equal(game.events.at(-1).amount, -2);
+  game = step(game, "attack", striker, "hero");
+  assert.equal(game.ai.health, rules.startingHealth - 6);
+  assert.equal(game.events[0].amount, -4);
+  game = step(game, "attack", finisher, lenore);
+  assert.equal(game.ai.health, rules.startingHealth - 3);
+  assert.equal(game.events.at(-1).amount, 3);
+  assert.equal(game.ai.board.length, 0);
+  const ally = place(game.user, "velvetMoth");
+  game = step(game, "attack", ally, "hero");
+  assert.equal(game.ai.health, rules.startingHealth - 5);
 });

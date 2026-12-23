@@ -7,6 +7,7 @@ function withRace(cards, race) {
   return cards.map((card) => ({
     ...card,
     race,
+    type: "monster",
     image: assets.monster(card.key),
     magic: spells[card.spell],
     description: spells[card.spell].description,

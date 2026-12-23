@@ -5,23 +5,29 @@ function shuffle(deck, random) {
   }
 }
 
-export function createPlayer(side, monsters, rules, random) {
-  const deck = monsters.map((monster) => ({
-    ...monster,
-    id: `${side}-${monster.key}`,
-    maxHealth: monster.health,
+export function createDeck(side, cards) {
+  return cards.map((card) => ({
+    ...card,
+    id: `${side}-${card.key}`,
+    ...(card.type === "monster" && { maxHealth: card.health, attacks: 0 }),
     ready: false,
-    attacks: 0,
   }));
+}
+
+export function createPlayer(side, cards, rules, random, power) {
+  const deck = createDeck(side, cards);
   shuffle(deck, random);
 
-  // Guarantee a playable opening without adding cards to the deck.
-  const hand = deck.splice(0, rules.openingHand);
-  const affordable = (card) => card.cost <= rules.startingEnergy;
-  if (hand.length && !hand.some(affordable)) {
-    const index = deck.findIndex(affordable);
-    if (index >= 0) [hand[0], deck[index]] = [deck[index], hand[0]];
+  // Draw from the shuffled deck without duplicating any cards.
+  const hand = [];
+  for (const type of ["monster", "spell"]) {
+    if (hand.length === rules.openingHand) break;
+    const index = deck.findIndex(
+      (card) => card.type === type && card.cost <= rules.startingEnergy
+    );
+    if (index >= 0) hand.push(...deck.splice(index, 1));
   }
+  hand.push(...deck.splice(0, rules.openingHand - hand.length));
   for (const card of hand) card.ready = true;
 
   return {
@@ -31,6 +37,14 @@ export function createPlayer(side, monsters, rules, random) {
     hand,
     board: [],
     graveyard: [],
+    spentSpells: [],
+    sold: [],
+    power,
+    swordReady: true,
+    spellReady: true,
+    shield: 0,
+    trap: false,
+    poison: null,
   };
 }
 
@@ -43,5 +57,8 @@ export function copyPlayer(player) {
     hand: player.hand.slice(),
     board: player.board.map((card) => ({ ...card })),
     graveyard: player.graveyard.slice(),
+    spentSpells: player.spentSpells.slice(),
+    sold: player.sold.slice(),
+    poison: player.poison && { ...player.poison },
   };
 }

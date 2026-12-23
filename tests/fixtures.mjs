@@ -1,9 +1,14 @@
-import { createGame, applyMove } from "../src/services/gameEngine/gameEngine.js";
+import {
+  createGame,
+  applyMove,
+} from "../src/services/gameEngine/gameEngine.js";
 
 export function position(active = "user") {
   const game = createGame(() => 0);
   for (const player of [game.ai, game.user]) {
-    player.deck.unshift(...player.hand.splice(0).map(card => ({...card, ready:false})));
+    player.deck.unshift(
+      ...player.hand.splice(0).map((card) => ({ ...card, ready: false }))
+    );
   }
   return { ...game, active, needsDraw: false };
 }

@@ -1,3 +1,6 @@
+import "@fontsource/cinzel/latin-700";
+import "@fontsource/alegreya-sans/latin-500";
+import "@fontsource/alegreya-sans/latin-700";
 import { createApp } from "vue";
 
 import App from "./App.vue";

@@ -6,22 +6,37 @@
       aria-modal="true"
       aria-labelledby="result-title"
     >
-      <h2 id="result-title">{{ results[winner] }}</h2>
+      <component :is="result.icon" :size="48" />
+      <h2 id="result-title">{{ result.title }}</h2>
+      <p>{{ result.message }}</p>
       <div class="actions">
-        <button @click="$emit('close')">Close</button>
-        <button @click="$emit('restart')">New Game</button>
+        <button @click="$emit('close')">View arena</button>
+        <button class="command" @click="$emit('restart')">New game</button>
       </div>
     </section>
   </div>
 </template>
-
 <script setup>
+import { computed } from "vue";
+import { Crown, Skull, Swords } from "@lucide/vue";
+
 /* === Match result === */
-defineProps({ winner: { type: String, required: true } });
+const props = defineProps({ winner: { type: String, required: true } });
 defineEmits(["close", "restart"]);
-const results = {
-  user: "Congratulations, you won!",
-  ai: "Tough luck, you lost!",
-  draw: "Draw! No monsters left.",
-};
+const result = computed(
+  () =>
+    ({
+      user: {
+        title: "Victory",
+        message: "The enemy hero has fallen.",
+        icon: Crown,
+      },
+      ai: { title: "Defeat", message: "Your hero has fallen.", icon: Skull },
+      draw: {
+        title: "Draw",
+        message: "Neither hero has monsters left.",
+        icon: Swords,
+      },
+    }[props.winner])
+);
 </script>

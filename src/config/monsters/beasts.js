@@ -2,6 +2,7 @@ export const beasts = [
   {
     key: "lonelyHerder",
     name: "The Lonely Herder",
+    shortName: "Lonely Herder",
     attack: 12,
     defense: 4,
     health: 10,
@@ -20,6 +21,7 @@ export const beasts = [
   {
     key: "netherBuffalo",
     name: "The Crazed Nether Buffalo",
+    shortName: "Nether Buffalo",
     attack: 10,
     defense: 10,
     health: 15,
@@ -43,5 +45,32 @@ export const beasts = [
     health: 10,
     cost: 5,
     spell: "drain",
+  },
+  {
+    key: "whiteStag",
+    name: "White Stag",
+    attack: 4,
+    defense: 6,
+    health: 8,
+    cost: 4,
+    spell: "fortify",
+  },
+  {
+    key: "bellkeeper",
+    name: "Bellkeeper",
+    attack: 3,
+    defense: 4,
+    health: 5,
+    cost: 4,
+    spell: "revive",
+  },
+  {
+    key: "velvetMoth",
+    name: "Velvet Moth",
+    attack: 2,
+    defense: 3,
+    health: 4,
+    cost: 2,
+    spell: "doubleAttack",
   },
 ];

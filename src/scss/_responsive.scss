@@ -1,0 +1,269 @@
+@media (max-width: 1099px) {
+  .arena {
+    --rail: 210px;
+  }
+  .hero {
+    column-gap: 8px;
+    padding-left: 10px;
+    h2 {
+      font-size: 15px;
+    }
+  }
+  .portrait {
+    width: 64px;
+  }
+  .hero-heading {
+    gap: 4px;
+    small {
+      letter-spacing: 0;
+    }
+  }
+  .phase {
+    font-size: 11px;
+    padding-inline: 3px;
+  }
+  .energy {
+    padding-inline: 4px;
+    b {
+      font-size: 20px;
+    }
+    em {
+      font-size: 10px;
+    }
+  }
+  .resources {
+    font-size: 14px;
+    gap: 6px;
+  }
+  .battlefield {
+    margin: 0 7vw;
+  }
+  .combat-log {
+    top: 64px;
+    right: 6px;
+    width: 290px;
+    max-height: 65%;
+    z-index: 10;
+    background: #09101bf7;
+  }
+  .specialty {
+    font-size: 14px;
+  }
+  .cards {
+    gap: 12px;
+  }
+}
+@media (max-width: 760px) {
+  .arena {
+    --enemy-height: 108px;
+    --hand-height: 309px;
+    height: max(100svh, 802px);
+    grid-template-rows: 52px var(--enemy-height) minmax(0, 1fr) var(
+        --hand-height
+      );
+  }
+  .masthead {
+    padding: 0 10px;
+    .brand {
+      font-size: 15px;
+      gap: 5px;
+      letter-spacing: 0;
+      line-height: 1.05;
+      max-width: 105px;
+    }
+    nav {
+      gap: 1px;
+    }
+    button {
+      min-width: 32px;
+      &:last-child {
+        padding: 0;
+        border: 0;
+      }
+      span {
+        display: none;
+      }
+    }
+  }
+  .turn {
+    flex-direction: column;
+    gap: 0;
+    font-size: 14px;
+    span {
+      font-size: 11px;
+      &::after {
+        display: none;
+      }
+    }
+  }
+  .opponent {
+    grid-template-columns: minmax(178px, 42%) minmax(0, 1fr);
+  }
+  .specialty,
+  .enemy-deck {
+    display: none;
+  }
+  .hero.foe {
+    transform: none;
+  }
+  .hero small {
+    font-size: 10px;
+    letter-spacing: 1px;
+  }
+  .hero h2 {
+    font-size: 14px;
+  }
+  .health {
+    font-size: 13px;
+    height: 18px;
+  }
+  .portrait {
+    width: 52px;
+  }
+  .hero .energy {
+    padding: 1px 4px;
+    b {
+      font-size: 17px;
+    }
+    em {
+      font-size: 9px;
+    }
+  }
+  .conditions {
+    font-size: 12px;
+  }
+  .hero.foe {
+    row-gap: 2px;
+  }
+  .card-back {
+    height: 82px;
+  }
+  .battlefield {
+    margin: 0;
+  }
+  .player {
+    grid-template-columns: 1fr auto;
+    grid-template-rows: 95px minmax(0, 1fr);
+    background: linear-gradient(transparent, #04070b90 20%);
+    .hero {
+      max-width: 235px;
+      row-gap: 2px;
+      h2 {
+        display: none;
+      }
+      small {
+        display: inline;
+        font-size: 10px;
+      }
+      .phase {
+        font-size: 10px;
+      }
+      .resources {
+        margin-top: 2px;
+      }
+    }
+  }
+  .hand {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  .actions {
+    grid-column: 2;
+    grid-row: 1;
+    flex-direction: row;
+    gap: 8px;
+    margin: 0 12px;
+  }
+  .deck {
+    width: 36px;
+    span {
+      font-size: 11px;
+      bottom: -8px;
+      padding: 0 5px;
+    }
+  }
+  .command {
+    font-size: 12px;
+    padding: 9px;
+    gap: 3px;
+  }
+  .sacrifice-action {
+    font-size: 12px;
+  }
+  .hero-hit {
+    font-size: 12px;
+  }
+  .unit .badge {
+    font-size: 9px;
+  }
+  .combat-log {
+    top: 52px;
+  }
+}
+@media (max-width: 380px) {
+  .energy em,
+  .actions .deck,
+  .brand svg {
+    display: none;
+  }
+  .arena .brand {
+    width: 70px;
+  }
+  .portrait {
+    width: 45px;
+  }
+  .hero .resources {
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 760px) {
+  .arena {
+    --hand-height: 357px;
+    height: max(100svh, 851px);
+  }
+  .player {
+    grid-template-rows: 143px minmax(0, 1fr);
+  }
+  .hero-panel {
+    gap: 5px;
+  }
+  .hero-actions {
+    justify-content: flex-start;
+    padding-left: 14px;
+    gap: 18px;
+    .medallion {
+      --size: 43px;
+    }
+    span {
+      font-size: 12px;
+      bottom: -8px;
+    }
+  }
+  .enemy-power {
+    width: 24px;
+    height: 24px;
+  }
+  .card-actions {
+    gap: 11px;
+  }
+  .masthead nav button {
+    min-width: 28px;
+  }
+}
+@media (max-width: 400px) {
+  .masthead {
+    grid-template-columns: 0.8fr 1fr auto;
+    padding: 0 5px;
+  }
+  .masthead .brand {
+    width: 70px;
+  }
+  .masthead .brand svg {
+    display: none;
+  }
+  .masthead nav button {
+    min-width: 26px;
+    padding: 0 3px;
+  }
+}

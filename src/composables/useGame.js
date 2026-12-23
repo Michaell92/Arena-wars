@@ -1,4 +1,4 @@
-import { computed, ref, shallowRef } from "vue";
+import { computed, onScopeDispose, ref, shallowRef } from "vue";
 import {
   applyMove,
   createGame,
@@ -8,69 +8,120 @@ import { useBattlefield } from "./useBattlefield.js";
 import { useOpponent } from "./useOpponent.js";
 import { usePlayer } from "./usePlayer.js";
 
-export function useGame() {
+export function useGame(presentMove, onTransition) {
   const game = shallowRef(createGame());
+  const history = shallowRef([]);
   const selection = ref(null);
-  const lastAction = ref("");
   const showResult = ref(true);
   const helpers = ref(true);
+  const pendingAction = ref(null);
+  const resolving = computed(() => Boolean(pendingAction.value));
   const playerMoves = computed(() =>
-    game.value.active === "user" ? legalMoves(game.value) : []
+    game.value.active === "user" && !resolving.value
+      ? legalMoves(game.value)
+      : []
   );
 
   const opponent = useOpponent(game, play);
-  const player = usePlayer(game, playerMoves, selection, play);
+  const player = usePlayer(game, playerMoves, play, selection);
   const battlefield = useBattlefield(game, playerMoves, selection, play);
 
-  function play(move) {
-    if (!move) return;
-    selection.value = null;
-    const next = applyMove(game.value, move);
-    if (next.events.length) {
-      const name = move.side === "user" ? "You" : next.opponent.name;
-      lastAction.value = [name, next.events.join(" ")].join(" · ");
+  // This is a cue for the current action. Deploying and attacking stay independent.
+  const phase = computed(() => {
+    if (game.value.winner) return "Over";
+    if (game.value.active !== "user") return "Defend";
+    if (pendingAction.value === "sell") return "Sell";
+    if (pendingAction.value === "heroSpell") return "Cast";
+    if (pendingAction.value === "heroAttack") return "Attack";
+    if (pendingAction.value === "cast") return "Cast";
+    if (pendingAction.value === "attack") return "Attack";
+    if (pendingAction.value === "deploy") return "Deploy";
+    if (pendingAction.value === "draw" || game.value.needsDraw) return "Draw";
+    if (selection.value === "heroSpell") return "Target";
+    if (selection.value) {
+      return game.value.user.hand.some((card) => card.id === selection.value)
+        ? "Target"
+        : "Attack";
     }
+    const actions = playerMoves.value;
+    if (actions.some((move) => move.type === "attack")) return "Attack";
+    if (actions.some((move) => move.type === "deploy")) return "Deploy";
+    if (actions.some((move) => move.type === "cast")) return "Cast";
+    if (battlefield.canStrike.value) return "Attack";
+    if (battlefield.canInvoke.value) return "Cast";
+    return "Pass";
+  });
+
+  // A restart or unmount invalidates both the impact and the end of a move.
+  let match = 0;
+  onScopeDispose(() => {
+    match++;
+  });
+
+  function commit(next) {
+    const { turn, active } = game.value;
+    const entries = next.events.map((event) => ({
+      ...event,
+      turn,
+      side: active,
+    }));
+    history.value = history.value.concat(entries);
     game.value = next;
-    // Pass automatically when the player's last action leaves no choices.
-    if (
-      playerMoves.value.length === 1 &&
-      playerMoves.value[0].type === "endTurn"
-    ) {
-      game.value = applyMove(next, playerMoves.value[0]);
+    onTransition?.(next);
+  }
+
+  async function play(move) {
+    if (!move || resolving.value) return;
+    const currentMatch = match;
+    const before = game.value;
+    const next = applyMove(before, move);
+    pendingAction.value = move.type;
+    selection.value = null;
+    player.menu.value = null;
+
+    // Only show the result once the strike lands. Reduced motion and
+    // headless play can commit the same snapshot immediately.
+    function reveal() {
+      if (game.value === before && currentMatch === match) commit(next);
     }
-    opponent.scheduleStep();
+
+    try {
+      if (presentMove && next.events[0]?.type !== "endTurn") {
+        await presentMove(next.events, move.side, reveal);
+      }
+    } finally {
+      if (currentMatch === match) {
+        reveal();
+        pendingAction.value = null;
+        const moves = playerMoves.value;
+        if (moves.length === 1 && moves[0].type === "endTurn") {
+          await play(moves[0]);
+        } else {
+          opponent.scheduleStep();
+        }
+      }
+    }
   }
 
   function startNewGame() {
+    match++;
     opponent.cancelTurn();
     selection.value = null;
-    lastAction.value = "";
+    player.menu.value = null;
+    history.value = [];
+    pendingAction.value = null;
     showResult.value = true;
     game.value = createGame();
   }
 
-  const instruction = computed(() => {
-    if (game.value.winner || game.value.active !== "user" || !helpers.value)
-      return "";
-    if (player.canDraw.value) return "Draw a card. It can deploy next turn.";
-    if (battlefield.canAttackHero.value)
-      return "Choose an enemy monster or the opposing hero.";
-    if (selection.value) return "Tap the selected card again to deploy.";
-    const canDeploy = player.hand.value.some((card) => card.available);
-    const canAttack = battlefield.allies.value.some((card) => card.available);
-    if (canDeploy && canAttack)
-      return "Tap a card twice to deploy or select an attacker.";
-    if (canAttack) return "Select a monster on the battlefield to attack.";
-    return "Tap a card twice to deploy or end your turn to save energy.";
-  });
-
   return {
     game,
+    history,
+    phase,
     selection,
     helpers,
-    instruction,
-    lastAction,
     showResult,
+    resolving,
     startNewGame,
     ...player,
     ...battlefield,
