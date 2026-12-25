@@ -7,7 +7,7 @@
     <main
       class="arena"
       :class="{ perilous: !game.winner && game.user.health <= perilHealth }"
-      :inert="choosing || introducing || null"
+      :inert="choosing || introducing || onlineBusy || null"
       @keydown.esc="cancel"
       @click="menu = null"
     >
@@ -67,12 +67,14 @@
       <CombatLog
         v-if="logOpen"
         :history="history"
+        :opener="opener"
         :opponent="game.opponent.name"
         @close="logOpen = false"
       />
       <GameOver
         v-if="game.winner && !resolving && showResult"
         :winner="game.winner"
+        :forfeit="onlineForfeit"
         @close="showResult = false"
         @restart="openRoster"
       />
@@ -82,6 +84,13 @@
         :side="game.active"
         :opponent="game.opponent.name"
       />
+      <p
+        v-if="onlineRivalAway && !game.winner"
+        class="online-notice"
+        role="status"
+      >
+        Your opponent lost connection. Waiting for them to return…
+      </p>
       <div ref="effectsLayer" class="effects" aria-hidden="true"></div>
       <canvas ref="particles" class="particles" aria-hidden="true"></canvas>
     </main>
@@ -98,16 +107,25 @@
         v-if="choosing"
         :current="game.hero.key"
         :cancelable="started"
+        :online-match="onlineSeated && !game.winner"
+        :inert="onlineBusy || null"
         @preview="sound.scene('choose')"
         @choose="enterArena"
+        @online="searchOnline"
         @close="closeRoster"
       />
     </Transition>
+    <OnlineStatus
+      v-if="onlineBusy"
+      :status="onlineStatus"
+      :error="onlineError"
+      @leave="leaveOnline"
+    />
   </div>
 </template>
 
 <script setup>
-import { provide, ref, watch } from "vue";
+import { computed, onMounted, provide, ref, watch } from "vue";
 import GameControls from "../components/game/GameControls.vue";
 import OpponentArea from "../components/game/OpponentArea.vue";
 import Battlefield from "../components/game/Battlefield.vue";
@@ -117,6 +135,7 @@ import MatchIntro from "../components/game/MatchIntro.vue";
 import TurnBanner from "../components/game/TurnBanner.vue";
 import GameOver from "../components/ui/GameOver.vue";
 import HeroSelect from "../components/ui/HeroSelect.vue";
+import OnlineStatus from "../components/ui/OnlineStatus.vue";
 import { useGame } from "../composables/useGame.js";
 import { useGameAudio } from "../composables/useGameAudio.js";
 import { useCombatEffects } from "../composables/useCombatEffects.js";
@@ -166,7 +185,16 @@ const {
   heroDamage,
   canSacrifice,
   sacrifice,
-} = useGame(showEffects, sound.transition);
+  onlineStatus,
+  onlineError,
+  onlineSeated,
+  onlineRivalAway,
+  onlineForfeit,
+  onlineBusy,
+  findOnlineMatch,
+  resumeOnlineMatch,
+  leaveOnlineMatch,
+} = useGame(showEffects, sound.transition, enterOnlineArena);
 provide("resolving", resolving);
 
 function feedback(event) {
@@ -206,6 +234,10 @@ function enterArena(heroKey) {
   sound.stop();
   clearEffects();
   startNewGame(heroKey);
+  introduceMatch();
+}
+
+function introduceMatch() {
   choosing.value = false;
   started.value = true;
   introducing.value = !window.matchMedia("(prefers-reduced-motion: reduce)")
@@ -213,6 +245,41 @@ function enterArena(heroKey) {
   sound.setMood(moodFor(game.value));
   if (introducing.value) sound.scene("clash");
 }
+
+/* === Playing online === */
+// Turns alternate, so whoever plays the odd ones went first.
+const opener = computed(() => {
+  const { turn, active } = game.value;
+  if (turn % 2) return active;
+  return active === "user" ? "ai" : "user";
+});
+
+function searchOnline(heroKey) {
+  if (onlineSeated.value) started.value = false;
+  findOnlineMatch(heroKey);
+}
+
+// Called when the server seats us, for a new match or after a reconnect.
+function enterOnlineArena({ resumed }) {
+  sound.stop();
+  clearEffects();
+  if (!resumed) {
+    introduceMatch();
+    return;
+  }
+  choosing.value = false;
+  introducing.value = false;
+  started.value = true;
+  sound.setMood(moodFor(game.value));
+}
+
+function leaveOnline() {
+  if (onlineSeated.value) started.value = false;
+  leaveOnlineMatch();
+  openRoster();
+}
+
+onMounted(resumeOnlineMatch);
 
 watch(
   () => game.value.winner,

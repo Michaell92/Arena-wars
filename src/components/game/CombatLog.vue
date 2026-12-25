@@ -42,6 +42,8 @@ import {
 const props = defineProps({
   history: { type: Array, required: true },
   opponent: String,
+  // The side that took turn 1. Online, that can be the opponent.
+  opener: { type: String, default: "user" },
 });
 defineEmits(["close"]);
 const icons = {
@@ -56,7 +58,7 @@ const icons = {
   death: Skull,
 };
 const turns = computed(() => {
-  const groups = [{ number: 1, side: "user", events: [] }];
+  const groups = [{ number: 1, side: props.opener, events: [] }];
   for (const event of props.history) {
     let turn = groups[groups.length - 1];
     if (event.turn !== turn.number) {

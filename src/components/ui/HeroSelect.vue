@@ -58,20 +58,33 @@
         </span>
       </label>
     </div>
-    <button class="command enter"><Swords /> Enter the arena</button>
+    <p v-if="onlineMatch" class="forfeit-warning">
+      Starting another match forfeits your online match.
+    </p>
+    <div class="entrances">
+      <button class="command enter"><Swords /> Enter the arena</button>
+      <button
+        type="button"
+        class="command enter online"
+        @click="$emit('online', chosen)"
+      >
+        <Globe /> Play online
+      </button>
+    </div>
   </form>
 </template>
 <script setup>
 import { onMounted, ref } from "vue";
-import { Swords, X, Zap } from "@lucide/vue";
+import { Globe, Swords, X, Zap } from "@lucide/vue";
 import { assets, players } from "../../config/index.js";
 
 /* === Roster === */
 const props = defineProps({
   current: { type: String, required: true },
   cancelable: Boolean,
+  onlineMatch: Boolean,
 });
-defineEmits(["choose", "close", "preview"]);
+defineEmits(["choose", "online", "close", "preview"]);
 const chosen = ref(props.current);
 
 // The arrow keys browse the roster and Enter starts the match.

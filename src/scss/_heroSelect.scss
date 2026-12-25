@@ -53,6 +53,38 @@
     }
   }
 }
+.entrances {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+}
+.hero-select .online {
+  color: var(--ivory);
+  background: linear-gradient(#2c5f80, #173449);
+}
+.forfeit-warning {
+  color: #ffb9a6;
+  text-align: center;
+}
+// Above the roster, which stays visible while searching.
+.online-status {
+  z-index: 60;
+}
+.online-notice {
+  position: absolute;
+  z-index: 9;
+  top: 72px;
+  left: 50%;
+  width: max-content;
+  max-width: 92vw;
+  padding: 9px 18px;
+  transform: translateX(-50%);
+  text-align: center;
+  background: #0b111bf2;
+  border: 1px solid var(--rim);
+  border-radius: 4px;
+}
 .roster {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

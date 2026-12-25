@@ -14,20 +14,26 @@ export function createDeck(side, cards) {
   }));
 }
 
+function takeFromDeck(deck, card) {
+  deck.splice(deck.indexOf(card), 1);
+  return card;
+}
+
+// One cheap monster and one cheap spell, so both can be used right away.
+function dealOpeningHand(deck, rules) {
+  const isCheap = (card) => card.cost <= rules.startingEnergy;
+
+  const monster = deck.find((card) => card.type === "monster" && isCheap(card));
+  const spell = deck.find((card) => card.type === "spell" && isCheap(card));
+
+  return [takeFromDeck(deck, monster), takeFromDeck(deck, spell)];
+}
+
 export function createPlayer(side, cards, rules, random, power) {
   const deck = createDeck(side, cards);
   shuffle(deck, random);
 
-  // Draw from the shuffled deck without duplicating any cards.
-  const hand = [];
-  for (const type of ["monster", "spell"]) {
-    if (hand.length === rules.openingHand) break;
-    const index = deck.findIndex(
-      (card) => card.type === type && card.cost <= rules.startingEnergy
-    );
-    if (index >= 0) hand.push(...deck.splice(index, 1));
-  }
-  hand.push(...deck.splice(0, rules.openingHand - hand.length));
+  const hand = dealOpeningHand(deck, rules);
   for (const card of hand) card.ready = true;
 
   return {

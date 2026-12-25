@@ -5,10 +5,11 @@ import {
   legalMoves,
 } from "../services/gameEngine/gameEngine.js";
 import { useBattlefield } from "./useBattlefield.js";
+import { useOnlineGame } from "./useOnlineGame.js";
 import { useOpponent } from "./useOpponent.js";
 import { usePlayer } from "./usePlayer.js";
 
-export function useGame(presentMove, onTransition) {
+export function useGame(presentMove, onTransition, onOnlineMatch) {
   const game = shallowRef(createGame());
   const history = shallowRef([]);
   const selection = ref(null);
@@ -25,6 +26,15 @@ export function useGame(presentMove, onTransition) {
   const opponent = useOpponent(game, play);
   const player = usePlayer(game, playerMoves, play, selection);
   const battlefield = useBattlefield(game, playerMoves, selection, play);
+  const online = useOnlineGame({
+    game,
+    history,
+    pendingAction,
+    presentMove,
+    onTransition,
+    onSeated: seatOnlineMatch,
+    onUpdated: passOnlineTurn,
+  });
 
   // This is a cue for the current action. Deploying and attacking stay independent.
   const phase = computed(() => {
@@ -72,6 +82,12 @@ export function useGame(presentMove, onTransition) {
 
   async function play(move) {
     if (!move || resolving.value) return;
+    if (online.onlineSeated.value) {
+      selection.value = null;
+      player.menu.value = null;
+      online.sendOnlineMove(move);
+      return;
+    }
     const currentMatch = match;
     const before = game.value;
     const next = applyMove(before, move);
@@ -105,6 +121,7 @@ export function useGame(presentMove, onTransition) {
 
   function startNewGame(heroKey = game.value.hero.key) {
     match++;
+    online.leaveOnlineMatch();
     opponent.cancelTurn();
     selection.value = null;
     player.menu.value = null;
@@ -113,6 +130,38 @@ export function useGame(presentMove, onTransition) {
     showResult.value = true;
     game.value = createGame(Math.random, heroKey);
     opponent.pause(false);
+  }
+
+  /* === Online matches. The AI stays paused while another person plays. === */
+  function seatOnlineMatch(details) {
+    match++;
+    opponent.pause(true);
+    selection.value = null;
+    player.menu.value = null;
+    showResult.value = true;
+    onOnlineMatch?.(details);
+  }
+
+  // Pass automatically when nothing else is possible, as in a local match.
+  function passOnlineTurn() {
+    const moves = playerMoves.value;
+    if (moves.length === 1 && moves[0].type === "endTurn") play(moves[0]);
+  }
+
+  // The AI cannot continue from an online board, so leave a fresh match behind.
+  function leaveOnlineMatch() {
+    if (online.onlineSeated.value) startNewGame();
+    else online.leaveOnlineMatch();
+    opponent.pause(true);
+  }
+
+  function findOnlineMatch(heroKey) {
+    leaveOnlineMatch();
+    online.findOnlineMatch(heroKey);
+  }
+
+  function pause(value) {
+    opponent.pause(value || online.onlineSeated.value);
   }
 
   return {
@@ -124,8 +173,17 @@ export function useGame(presentMove, onTransition) {
     showResult,
     resolving,
     startNewGame,
-    pause: opponent.pause,
+    pause,
     ...player,
     ...battlefield,
+    onlineStatus: online.onlineStatus,
+    onlineError: online.onlineError,
+    onlineSeated: online.onlineSeated,
+    onlineRivalAway: online.onlineRivalAway,
+    onlineForfeit: online.onlineForfeit,
+    onlineBusy: online.onlineBusy,
+    resumeOnlineMatch: online.resumeOnlineMatch,
+    findOnlineMatch,
+    leaveOnlineMatch,
   };
 }

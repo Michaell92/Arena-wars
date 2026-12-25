@@ -20,7 +20,8 @@
     "@lucide/vue": "^1.96.0",
     "motion": "^15.0.3",
     "vue": "^3.5.48",
-    "vue-router": "^4.6.5"
+    "vue-router": "^4.6.5",
+    "ws": "^8.23.4"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

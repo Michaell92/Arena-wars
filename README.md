@@ -58,6 +58,28 @@ The service runs without Vue or timers. Import from `src/services/gameEngine/gam
 
 Each move returns structured events. `useGame` adds the turn and actor to the live history, including automatic passes. The scroll icon opens the combat log. `useCombatEffects` measures pieces before and after the Vue update, so effects can still hit a card removed by lethal damage. `src/services/battleEffects.js` uses Motion Mini for cards in flight, strikes and rune circles, and native Web Animations to move live cards. `src/services/particles.js` draws sparks, petals and projectiles on one canvas and stops its frame loop when nothing is moving. Spell colors are in `src/scss/_effects.scss`. Attack damage and the log update at impact. New moves wait for the effects to finish. Enable reduced motion in the OS to skip the animations and their delays.
 
+### Online play
+
+Online matches need a WebSocket game server, which is not part of the project yet. The client looks for it at `ws://localhost:8080` unless `VITE_ONLINE_URL` is set at build time. `src/config/online.js` holds the address and timings.
+
+`src/services/gameEngine/onlineGame.js` wraps the engine for two people. The server keeps the full game, resolves moves with `applyOnlineMove` and sends each player only `onlineViewFor` and `onlineEventsFor`. `useOnlineGame` replaces the AI while an online match is on the board. Messages are JSON:
+
+| From | Message | Meaning |
+| --- | --- | --- |
+| Client | `{ type: "join", heroKey }` | Find a match. |
+| Client | `{ type: "rejoin", token }` | Return to a match. |
+| Client | `{ type: "move", move: { type, cardId, targetId } }` | Try a move. The server adds the side. |
+| Client | `{ type: "leave" }` | Forfeit. |
+| Server | `{ type: "waiting" }` | No opponent yet. |
+| Server | `{ type: "start", token, view }` | A match begins. |
+| Server | `{ type: "resume", token, view, history, rivalAway, forfeit }` | Replace the board after `rejoin` or a rejected move. |
+| Server | `{ type: "update", actor, events, view, forfeit }` | A move happened. `actor` is `user` or `ai` as this player sees it. |
+| Server | `{ type: "rival", away }` | The opponent dropped or returned. |
+| Server | `{ type: "expired" }` | The token has no match. |
+| Server | `{ type: "ping" }` | Sent every 10 seconds, also while waiting. |
+
+### Local play
+
 `createGame(random, heroKey)` starts a match, `legalMoves(game)` lists choices and `applyMove(game, move, random)` validates a move and returns the next state. Treat snapshots as immutable. Tests can inject a deterministic random function returning a number in [0, 1).
 
 `evaluateStep(game, profile)` scores legal moves using the same transitions as live play. It returns a move for the active side or null after game over. Opponent selection, deck shuffling and spell effects use live randomness. Search uses the public board, graveyard, spent spells and card counts to model two possible opposing hands. It sorts its own remaining deck for simulation. This lets it consider opposing replies without inspecting hidden cards or the next draw.
