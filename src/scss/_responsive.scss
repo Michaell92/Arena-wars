@@ -70,6 +70,10 @@
       letter-spacing: 0;
       line-height: 1.05;
       max-width: 105px;
+      img {
+        width: 24px;
+        height: 24px;
+      }
     }
     nav {
       gap: 1px;
@@ -206,8 +210,7 @@
 }
 @media (max-width: 380px) {
   .energy em,
-  .actions .deck,
-  .brand svg {
+  .actions .deck {
     display: none;
   }
   .arena .brand {
@@ -264,7 +267,7 @@
   .masthead .brand {
     width: 70px;
   }
-  .masthead .brand svg {
+  .masthead .brand span {
     display: none;
   }
   .masthead nav button,

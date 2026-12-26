@@ -1,13 +1,8 @@
 <template>
   <header class="masthead">
-    <a
-      class="brand"
-      href="https://github.com/michaell92/Arena-wars"
-      target="_blank"
-      rel="noopener"
-      title="Arena Wars on GitHub"
-    >
-      <Swords :size="32" /> Arena Wars
+    <a class="brand" href="/" title="Restart game and return to homepage">
+      <img src="/soulhand.svg" width="36" height="36" alt="Soulhand" />
+      <span aria-hidden="true">Soulhand</span>
     </a>
     <div class="turn" :class="{ hostile: game.active === 'ai' }" role="status">
       <span>Turn {{ game.turn }}</span>
@@ -53,11 +48,11 @@
       </button>
       <a
         class="github"
-        href="https://github.com/michaell92/Arena-wars"
+        href="https://github.com/michaell92/Soulhand"
         target="_blank"
         rel="noopener"
-        title="Arena Wars on GitHub"
-        aria-label="Arena Wars on GitHub"
+        title="Soulhand on GitHub"
+        aria-label="Soulhand on GitHub"
       >
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path
@@ -76,7 +71,6 @@ import {
   VolumeX,
   Music,
   Volume2,
-  Swords,
   ScrollText,
   RotateCcw,
   Lightbulb,

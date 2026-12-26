@@ -1,4 +1,4 @@
-# ArenaWars
+# <img src="public/soulhand.svg" width="36" alt=""> Soulhand
 
 A Vue 3 monster card duel. Choose one of four heroes and face a randomly selected rival. Built with Vite and Node 26.
 

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <title>Soulhand — Eclipse Keeper</title>
+  <defs>
+    <linearGradient id="gold" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff9d6"/>
+      <stop offset="0.38" stop-color="#eeb865"/>
+      <stop offset="0.77" stop-color="#8e4723"/>
+      <stop offset="1" stop-color="#ffda88"/>
+    </linearGradient>
+    <linearGradient id="ivory" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.38" stop-color="#fff1d3"/>
+      <stop offset="0.77" stop-color="#b98b62"/>
+      <stop offset="1" stop-color="#ffe1a6"/>
+    </linearGradient>
+  </defs>
+  <circle cx="65" cy="58" r="39" fill="#210817" stroke="#8b051b" stroke-width="8"/>
+  <circle cx="65" cy="58" r="39" fill="none" stroke="#ff3442" stroke-width="4"/>
+  <circle cx="65" cy="58" r="37" fill="none" stroke="#ffab6e"/>
+  <path fill="url(#ivory)" stroke="#4c2720" stroke-width="2" d="M9 66Q-1 21 56 4L40 16Q64 0 97 13L77 14Q108 17 116 44Q93 19 63 24L79 31Q43 23 26 60Z"/>
+  <path fill="#845638" d="M10 63Q24 6 99 21Q41 12 10 63M30 33L44 14 38 27 66 10 53 22 81 13 66 20 91 25 50 24Z"/>
+  <path fill="url(#ivory)" stroke="#4c2720" stroke-width="2" d="M32 61Q24 84 52 92Q88 106 115 64Q111 93 87 99L104 98Q85 111 62 107L78 116Q45 116 31 98L34 110Q6 94 9 65Z"/>
+  <path fill="#875635" d="M26 68Q28 97 91 99L65 102 75 106 44 97 54 108 31 90 32 98Z"/>
+  <path fill="url(#ivory)" stroke="#391824" stroke-width="2" d="M3 87Q6 60 36 51L23 49Q42 48 51 42L40 36 58 38 51 31Q74 36 78 46Q92 49 92 61Q84 55 71 57Q46 59 59 87L44 77 48 91Q29 83 31 68L13 98Q12 79 20 72Z"/>
+  <path fill="#88573a" d="M7 81Q23 55 54 52L35 60 48 58 21 73 33 62ZM34 68L56 58Q43 68 44 77L40 68 36 73Z"/>
+  <path fill="#280918" d="M56 42Q71 45 77 49Q64 54 56 42"/>
+  <path fill="#ff2a35" d="M64 46L71 48 66 49Z"/>
+  <path fill="url(#gold)" d="M71 56L78 47Q94 51 92 61L86 55Z"/>
+  <path fill="none" stroke="#ffce74" stroke-width="3" d="M79 57V66M79 76V94M79 87H86V91"/>
+  <circle cx="79" cy="71" r="5" fill="#cc1236" stroke="#ffdf90" stroke-width="2.5"/>
+</svg>
